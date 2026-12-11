@@ -1,0 +1,100 @@
+name: Build & Release Safari Glass APK
+
+on:
+  push:
+    branches: [ main, master ]
+    tags: [ 'v*' ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: gradle
+
+      - name: Prepare Release Keystore (From Secret or Auto-Generate)
+        id: keystore
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          KS_PATH="${{ github.workspace }}/keystore.jks"
+          KS_PASS="${KEYSTORE_PASSWORD:-safariglass2026}"
+          K_ALIAS="${KEY_ALIAS:-safari_release}"
+          K_PASS="${KEY_PASSWORD:-$KS_PASS}"
+
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "Decoding keystore from KEYSTORE_BASE64 secret..."
+            echo "$KEYSTORE_BASE64" | base64 -d > "$KS_PATH"
+          else
+            echo "KEYSTORE_BASE64 kosong — membuat keystore.jks baru dengan keytool..."
+            keytool -genkeypair -v \
+              -keystore "$KS_PATH" \
+              -storetype PKCS12 \
+              -keyalg RSA \
+              -keysize 2048 \
+              -validity 10000 \
+              -alias "$K_ALIAS" \
+              -storepass "$KS_PASS" \
+              -keypass "$K_PASS" \
+              -dname "CN=UdyneO2, OU=SafariGlass, O=UdyneOS, L=Bandung, ST=West Java, C=ID"
+          fi
+
+          echo "KEYSTORE_PATH=$KS_PATH" >> "$GITHUB_ENV"
+          echo "KEYSTORE_PASSWORD=$KS_PASS" >> "$GITHUB_ENV"
+          echo "KEY_ALIAS=$K_ALIAS" >> "$GITHUB_ENV"
+          echo "KEY_PASSWORD=$K_PASS" >> "$GITHUB_ENV"
+
+      - name: Generate Gradle Wrapper & Build Debug + Signed Release APKs
+        run: |
+          gradle wrapper --gradle-version 8.9
+          chmod +x gradlew
+          ./gradlew assembleDebug assembleRelease --no-daemon
+
+      - name: Rename Release APKs
+        run: |
+          mkdir -p release_assets
+          for apk in app/build/outputs/apk/release/*.apk; do
+            base=$(basename "$apk")
+            cp "$apk" "release_assets/SafariGlass-v1.3.6-${base}"
+          done
+          ls -lh release_assets/
+
+      - name: Upload Debug APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: SafariGlass-v1.3.6-debug
+          path: app/build/outputs/apk/debug/*.apk
+
+      - name: Upload Signed Release APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: SafariGlass-v1.3.6-release
+          path: release_assets/*.apk
+
+      - name: Publish Signed APKs to GitHub Release
+        if: github.event_name != 'pull_request'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || 'v1.3.6' }}
+          name: "Safari Glass ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || 'v1.3.6' }}"
+          draft: false
+          prerelease: false
+          generate_release_notes: true
+          files: |
+            release_assets/*.apk
