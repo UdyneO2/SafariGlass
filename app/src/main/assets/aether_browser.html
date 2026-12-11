@@ -1,0 +1,1300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Aether Browser</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+            mono: ['JetBrains Mono', 'Fira Code', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --blur-px: 22px;
+      --glass-bg: rgba(255, 255, 255, 0.74);
+      --glass-border: rgba(255, 255, 255, 0.65);
+      --glass-shadow: 0 12px 32px -6px rgba(15, 23, 42, 0.12), 0 4px 12px -2px rgba(15, 23, 42, 0.06);
+      --surface-bg: #f1f5f9;
+      --card-bg: rgba(255, 255, 255, 0.85);
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --accent: #2563eb;
+    }
+
+    html.dark {
+      --glass-bg: rgba(18, 22, 33, 0.78);
+      --glass-border: rgba(255, 255, 255, 0.11);
+      --glass-shadow: 0 14px 36px -6px rgba(0, 0, 0, 0.55), 0 4px 12px -2px rgba(0, 0, 0, 0.35);
+      --surface-bg: #090d16;
+      --card-bg: rgba(24, 30, 44, 0.82);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent: #3b82f6;
+    }
+
+    html.amoled {
+      --glass-bg: rgba(10, 10, 12, 0.84);
+      --glass-border: rgba(255, 255, 255, 0.09);
+      --surface-bg: #000000;
+      --card-bg: rgba(16, 16, 20, 0.9);
+      --text-main: #ffffff;
+      --text-muted: #8e8e93;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background: #060911;
+      font-family: 'Inter', sans-serif;
+      color: var(--text-main);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      overflow: hidden;
+    }
+
+    .phone-chassis {
+      width: 100%;
+      max-width: 430px;
+      height: 100vh;
+      max-height: 912px;
+      background: var(--surface-bg);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: background 0.3s ease;
+    }
+
+    @media (min-width: 500px) {
+      .phone-chassis {
+        height: 880px;
+        border-radius: 44px;
+        border: 8px solid #1e293b;
+        box-shadow: 0 30px 90px rgba(0, 0, 0, 0.75), inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+      }
+    }
+
+    .glass-bar {
+      background: var(--glass-bg);
+      backdrop-filter: blur(var(--blur-px)) saturate(180%);
+      -webkit-backdrop-filter: blur(var(--blur-px)) saturate(180%);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-shadow);
+      transition: background 0.25s ease, border-color 0.25s ease, transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .glass-card {
+      background: var(--card-bg);
+      backdrop-filter: blur(14px) saturate(160%);
+      -webkit-backdrop-filter: blur(14px) saturate(160%);
+      border: 1px solid var(--glass-border);
+    }
+
+    .private-bar-glow {
+      border-color: rgba(139, 92, 246, 0.55) !important;
+      box-shadow: 0 12px 32px -6px rgba(109, 40, 217, 0.28), 0 0 0 1px rgba(139, 92, 246, 0.22) !important;
+    }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.8); }
+    }
+    .pulse-dot { animation: pulseDot 1.6s infinite ease-in-out; }
+
+    @keyframes spinOnce {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .spin-once { animation: spinOnce 0.55s cubic-bezier(0.22, 1, 0.36, 1); }
+
+    .tab-swipe-card {
+      touch-action: pan-y;
+      user-select: none;
+      will-change: transform, opacity;
+    }
+
+    .modal-backdrop {
+      background: rgba(2, 6, 23, 0.56);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      animation: fadeIn 0.2s ease forwards;
+    }
+
+    .bottom-sheet {
+      animation: slideUp 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(100%); }
+      to { transform: translateY(0); }
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.3);
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 18px;
+      width: 18px;
+      border-radius: 50%;
+      background: #3b82f6;
+      margin-top: -6px;
+      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.45);
+    }
+  </style>
+</head>
+<body>
+  <div id="app" class="phone-chassis"></div>
+
+  <script>
+    const ICONS = {
+      shield: `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" fill="currentColor" fill-opacity="0.14"/><path d="M9 12l2 2 4-4"/></svg>`,
+      incognito: `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11h18"/><path d="M5 11l2-6h10l2 6"/><circle cx="8" cy="16" r="3" fill="currentColor" fill-opacity="0.15"/><circle cx="16" cy="16" r="3" fill="currentColor" fill-opacity="0.15"/><path d="M11 16h2"/></svg>`,
+      reader: `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg>`,
+      reload: `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>`,
+      back: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>`,
+      forward: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>`,
+      home: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z" fill="currentColor" fill-opacity="0.12"/></svg>`,
+      menu: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="1.5" fill="currentColor"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/><circle cx="12" cy="19" r="1.5" fill="currentColor"/></svg>`,
+      dns: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="6" rx="2" fill="currentColor" fill-opacity="0.14"/><rect x="3" y="14" width="18" height="6" rx="2" fill="currentColor" fill-opacity="0.14"/><circle cx="7" cy="7" r="1" fill="currentColor"/><circle cx="7" cy="17" r="1" fill="currentColor"/></svg>`,
+      puzzle: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19.439 7.85c-.049.322.059.648.289.878l1.568 1.568c.47.47.706 1.087.706 1.704s-.235 1.233-.706 1.704l-1.611 1.611a.98.98 0 0 1-.837.276c-.47-.07-.802-.48-.968-.925a2.501 2.501 0 1 0-3.214 3.214c.446.166.855.497.925.968a.979.979 0 0 1-.276.837l-1.61 1.61a2.404 2.404 0 0 1-1.705.707 2.402 2.402 0 0 1-1.704-.706l-1.568-1.568a1.026 1.026 0 0 0-.877-.29c-.493.074-.84.504-1.02.968a2.5 2.5 0 1 1-3.237-3.24c.464-.18.894-.527.967-1.02a1.026 1.026 0 0 0-.289-.877l-1.568-1.568A2.402 2.402 0 0 1 1.998 12c0-.617.236-1.234.706-1.704L4.23 8.77c.24-.24.581-.353.917-.303.515.077.877.528 1.073 1.01a2.5 2.5 0 1 0 3.259-3.259c-.482-.196-.933-.558-1.01-1.073-.05-.336.062-.676.303-.917l1.525-1.525A2.402 2.402 0 0 1 12 1.998c.617 0 1.234.236 1.704.706l1.568 1.568c.23.23.556.338.877.29.493-.074.84-.504 1.02-.968a2.5 2.5 0 1 1 3.237 3.24c-.464.18-.894.527-.967 1.02Z" fill="currentColor" fill-opacity="0.14"/></svg>`,
+      code: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>`,
+      download: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>`,
+      chart: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>`,
+      settings: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3" fill="currentColor" fill-opacity="0.16"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>`,
+      plus: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>`,
+      close: `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>`,
+      trash: `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg>`,
+      search: `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>`,
+      emblem: `<svg class="w-7 h-7" viewBox="0 0 32 32" fill="none"><defs><linearGradient id="aetherGrad" x1="0" y1="0" x2="32" y2="32" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#3b82f6"/><stop offset="100%" stop-color="#06b6d4"/></linearGradient></defs><rect width="32" height="32" rx="10" fill="url(#aetherGrad)"/><path d="M16 7L24 23H20.2L16 14.3L11.8 23H8L16 7Z" fill="white"/><circle cx="16" cy="21" r="2.2" fill="#bae6fd"/></svg>`
+    };
+
+    const state = {
+      theme: 'dark',
+      blurPx: 22,
+      iconShape: 'squircle',
+      readerMode: false,
+      activeSheet: null,
+      showAddSpeedDial: false,
+      showNewDownload: false,
+      editingScriptId: null,
+      searchQuery: '',
+      faviconCacheBust: 0,
+      toast: null,
+      lastClosedTab: null,
+
+      tabs: [
+        { id: 1, title: 'Start Page', url: 'aether://start', isPrivate: false, history: ['aether://start'], historyIdx: 0 },
+        { id: 2, title: 'GitHub - UdyneO2/Ngirim', url: 'https://github.com/UdyneO2/Ngirim', isPrivate: false, history: ['aether://start', 'https://github.com/UdyneO2/Ngirim'], historyIdx: 1 },
+        { id: 3, title: 'DuckDuckGo Private Search', url: 'https://duckduckgo.com', isPrivate: true, history: ['aether://private', 'https://duckduckgo.com'], historyIdx: 1 }
+      ],
+      activeTabId: 1,
+
+      speedDial: [
+        { id: 'sd1', title: 'GitHub', url: 'https://github.com', color: '#24292f' },
+        { id: 'sd2', title: 'YouTube', url: 'https://youtube.com', color: '#ef4444' },
+        { id: 'sd3', title: 'Cloudflare', url: 'https://dash.cloudflare.com', color: '#f97316' },
+        { id: 'sd4', title: 'Android Dev', url: 'https://developer.android.com', color: '#10b981' },
+        { id: 'sd5', title: 'Hacker News', url: 'https://news.ycombinator.com', color: '#f59e0b' },
+        { id: 'sd6', title: 'Wikipedia', url: 'https://wikipedia.org', color: '#64748b' },
+        { id: 'sd7', title: 'Reddit', url: 'https://reddit.com', color: '#ea580c' }
+      ],
+
+      dns: {
+        mode: 'cloudflare',
+        customUrl: 'https://dns.quad9.net/dns-query',
+        providers: [
+          { id: 'auto', name: 'Automatic (System)', endpoint: 'ISP / Network Default', latency: '24 ms' },
+          { id: 'cloudflare', name: 'Cloudflare 1.1.1.1', endpoint: 'https://cloudflare-dns.com/dns-query', latency: '11 ms' },
+          { id: 'adguard', name: 'AdGuard DNS', endpoint: 'https://dns.adguard-dns.com/dns-query', latency: '16 ms' },
+          { id: 'nextdns', name: 'NextDNS Ultra', endpoint: 'https://dns.nextdns.io/aether', latency: '14 ms' },
+          { id: 'quad9', name: 'Quad9 Malware Block', endpoint: 'https://dns.quad9.net/dns-query', latency: '19 ms' },
+          { id: 'custom', name: 'Custom DoH / DoT', endpoint: 'User Endpoint', latency: '15 ms' }
+        ]
+      },
+
+      adblock: {
+        level: 'strict',
+        cosmetic: true,
+        lists: [
+          { id: 'easylist', name: 'EasyList Ads', rules: '68,420 rules', enabled: true },
+          { id: 'easyprivacy', name: 'EasyPrivacy Trackers', rules: '42,190 rules', enabled: true },
+          { id: 'oisd', name: 'OISD Big Blocklist', rules: '184,900 rules', enabled: true },
+          { id: 'annoyances', name: 'Cookie Banners & Popups', rules: '19,310 rules', enabled: false }
+        ]
+      },
+
+      extensions: [
+        { id: 'ublock', name: 'uBlock Origin Lite', version: '2026.11.4', desc: 'Blocks network ads, trackers, and miners via declarative rules.', perms: 'Read & modify network requests', enabled: true },
+        { id: 'darkreader', name: 'Dark Reader Mobile', version: '4.9.96', desc: 'Generates dark themes for bright websites on OLED screens.', perms: 'Inject CSS on all pages', enabled: true },
+        { id: 'sponsorblock', name: 'SponsorBlock', version: '5.10.2', desc: 'Skips sponsored segments and intro reminders on YouTube.', perms: 'Access youtube.com', enabled: true },
+        { id: 'bitwarden', name: 'Bitwarden Vault', version: '2026.10.1', desc: 'Fills logins and passkeys from your encrypted vault.', perms: 'Clipboard & form autofill', enabled: false }
+      ],
+
+      userscripts: [
+        {
+          id: 'us1',
+          name: 'YouTube Background Play',
+          match: '*://*.youtube.com/*',
+          desc: 'Keeps audio playing when you switch tabs or lock the screen.',
+          enabled: true,
+          code: "// ==UserScript==\n// @name YouTube Background Play\n// @match *://*.youtube.com/*\n// ==/UserScript==\nObject.defineProperty(document, 'hidden', { get: () => false });\nObject.defineProperty(document, 'visibilityState', { get: () => 'visible' });"
+        },
+        {
+          id: 'us2',
+          name: 'Auto Reject Cookie Prompts',
+          match: '*://*/*',
+          desc: 'Clicks reject-all buttons on GDPR and consent overlays.',
+          enabled: true,
+          code: "// ==UserScript==\n// @name Auto Reject Cookie Prompts\n// @match *://*/*\n// ==/UserScript==\ndocument.querySelectorAll('[id*="reject"], [class*="reject"]').forEach(b => b.click());"
+        },
+        {
+          id: 'us3',
+          name: 'Clean Copy Link',
+          match: '*://*/*',
+          desc: 'Strips utm_ and fbclid tracking parameters from copied URLs.',
+          enabled: false,
+          code: "// ==UserScript==\n// @name Clean Copy Link\n// @match *://*/*\n// ==/UserScript==\nconst u = new URL(location.href);\n['utm_source','utm_medium','fbclid'].forEach(k => u.searchParams.delete(k));"
+        }
+      ],
+
+      downloads: [
+        {
+          id: 'dl1',
+          filename: 'lineage-22.2-20261210-nightly-lancelot.zip',
+          size: '1.42 GB',
+          downloaded: '1.08 GB',
+          progress: 76,
+          speed: '18.4 MB/s',
+          threads: 16,
+          status: 'downloading',
+          chunks: [100, 100, 94, 88, 100, 72, 65, 91, 80, 58, 74, 62, 51, 69, 48, 64]
+        },
+        {
+          id: 'dl2',
+          filename: 'NgirimPC-v2.4-win64-portable.7z',
+          size: '48.6 MB',
+          downloaded: '48.6 MB',
+          progress: 100,
+          speed: 'Done',
+          threads: 8,
+          status: 'completed',
+          chunks: [100, 100, 100, 100, 100, 100, 100, 100]
+        },
+        {
+          id: 'dl3',
+          filename: 'android_kernel_xiaomi_mt6768-ksu.tar.zst',
+          size: '312.0 MB',
+          downloaded: '134.1 MB',
+          progress: 43,
+          speed: 'Paused',
+          threads: 8,
+          status: 'paused',
+          chunks: [100, 82, 40, 35, 28, 22, 19, 18]
+        }
+      ],
+
+      trackerHistory: [
+        { id: 'th1', domain: 'doubleclick.net', category: 'Ad Network', source: 'news.ycombinator.com', time: '2m ago', count: 14 },
+        { id: 'th2', domain: 'google-analytics.com', category: 'Analytics', source: 'developer.android.com', time: '6m ago', count: 9 },
+        { id: 'th3', domain: 'connect.facebook.net', category: 'Social Pixel', source: 'reddit.com', time: '14m ago', count: 7 },
+        { id: 'th4', domain: 'ads.youtube.com', category: 'Video Ad', source: 'youtube.com', time: '21m ago', count: 19 },
+        { id: 'th5', domain: 'criteo.com', category: 'Retargeting', source: 'wikipedia.org', time: '39m ago', count: 5 }
+      ]
+    };
+
+    function getActiveTab() {
+      return state.tabs.find(t => t.id === state.activeTabId) || state.tabs[0];
+    }
+
+    function getDomain(url) {
+      try {
+        if (url.startsWith('aether://')) return url;
+        const u = new URL(url.startsWith('http') ? url : 'https://' + url);
+        return u.hostname.replace(/^www\./, '');
+      } catch {
+        return url;
+      }
+    }
+
+    function getFaviconChain(url) {
+      const domain = getDomain(url);
+      const bust = state.faviconCacheBust ? `&v=${state.faviconCacheBust}` : '';
+      return [
+        `https://www.google.com/s2/favicons?domain=${encodeURIComponent(domain)}&sz=128${bust}`,
+        `https://icons.duckduckgo.com/ip3/${encodeURIComponent(domain)}.ico`,
+        `https://icon.horse/icon/${encodeURIComponent(domain)}`,
+        `https://${domain}/favicon.ico`
+      ];
+    }
+
+    window.handleFaviconError = function(img) {
+      const chain = JSON.parse(img.dataset.chain || '[]');
+      const nextIdx = parseInt(img.dataset.idx || '0', 10) + 1;
+      if (nextIdx < chain.length) {
+        img.dataset.idx = String(nextIdx);
+        img.src = chain[nextIdx];
+      } else {
+        const label = (img.dataset.label || '?').slice(0, 1).toUpperCase();
+        const color = img.dataset.color || '#3b82f6';
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="${color}"/><text x="32" y="42" text-anchor="middle" font-family="Inter,sans-serif" font-weight="700" font-size="28" fill="#ffffff">${label}</text></svg>`;
+        img.onerror = null;
+        img.src = 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
+      }
+    };
+
+    function renderFavicon(url, label, color = '#3b82f6', sizeClass = 'w-7 h-7') {
+      if (url === 'aether://start') return ICONS.home;
+      if (url === 'aether://private') return ICONS.incognito;
+      const chain = getFaviconChain(url);
+      return `<img src="${chain[0]}" data-chain='${JSON.stringify(chain)}' data-idx="0" data-label="${escapeHtml(label)}" data-color="${color}" onerror="handleFaviconError(this)" alt="" class="${sizeClass} object-contain rounded-lg" />`;
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, s => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[s]));
+    }
+
+    function showToast(msg, actionLabel = null, onAction = null) {
+      state.toast = { msg, actionLabel, onAction };
+      render();
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        state.toast = null;
+        render();
+      }, 3600);
+    }
+
+    function applyTheme() {
+      const root = document.documentElement;
+      root.classList.remove('dark', 'amoled');
+      if (state.theme === 'dark') root.classList.add('dark');
+      if (state.theme === 'amoled') root.classList.add('dark', 'amoled');
+      root.style.setProperty('--blur-px', state.blurPx + 'px');
+    }
+
+    function navigateTo(rawInput) {
+      const tab = getActiveTab();
+      let target = rawInput.trim();
+      if (!target) return;
+
+      if (!target.startsWith('aether://')) {
+        if (target.includes('.') && !target.includes(' ')) {
+          if (!/^https?:\/\//i.test(target)) target = 'https://' + target;
+        } else {
+          target = 'https://duckduckgo.com/?q=' + encodeURIComponent(target);
+        }
+      }
+
+      const domain = getDomain(target);
+      tab.url = target;
+      tab.title = target === 'aether://start' ? 'Start Page' : target === 'aether://private' ? 'Private Tab' : domain;
+      tab.history = tab.history.slice(0, tab.historyIdx + 1);
+      tab.history.push(target);
+      tab.historyIdx = tab.history.length - 1;
+      state.searchQuery = '';
+      state.activeSheet = null;
+
+      if (!tab.isPrivate && !target.startsWith('aether://')) {
+        state.trackerHistory.unshift({
+          id: 'th_' + Date.now(),
+          domain: 'telemetry.' + domain,
+          category: 'Tracker',
+          source: domain,
+          time: 'Just now',
+          count: Math.floor(Math.random() * 6) + 2
+        });
+      }
+      render();
+    }
+
+    function goBack() {
+      const tab = getActiveTab();
+      if (tab.historyIdx > 0) {
+        tab.historyIdx--;
+        tab.url = tab.history[tab.historyIdx];
+        tab.title = tab.url === 'aether://start' ? 'Start Page' : tab.url === 'aether://private' ? 'Private Tab' : getDomain(tab.url);
+        render();
+      }
+    }
+
+    function goForward() {
+      const tab = getActiveTab();
+      if (tab.historyIdx < tab.history.length - 1) {
+        tab.historyIdx++;
+        tab.url = tab.history[tab.historyIdx];
+        tab.title = tab.url === 'aether://start' ? 'Start Page' : tab.url === 'aether://private' ? 'Private Tab' : getDomain(tab.url);
+        render();
+      }
+    }
+
+    function goHome() {
+      const tab = getActiveTab();
+      navigateTo(tab.isPrivate ? 'aether://private' : 'aether://start');
+    }
+
+    function createTab(isPrivate = false) {
+      const id = Date.now();
+      const startUrl = isPrivate ? 'aether://private' : 'aether://start';
+      state.tabs.push({
+        id,
+        title: isPrivate ? 'Private Tab' : 'Start Page',
+        url: startUrl,
+        isPrivate,
+        history: [startUrl],
+        historyIdx: 0
+      });
+      state.activeTabId = id;
+      state.activeSheet = null;
+      render();
+    }
+
+    function closeTab(id) {
+      const idx = state.tabs.findIndex(t => t.id === id);
+      if (idx === -1) return;
+      const removed = state.tabs[idx];
+      state.tabs.splice(idx, 1);
+
+      if (state.tabs.length === 0) {
+        createTab(false);
+        return;
+      }
+
+      if (state.activeTabId === id) {
+        const nextTab = state.tabs[Math.min(idx, state.tabs.length - 1)];
+        state.activeTabId = nextTab.id;
+      }
+
+      if (!removed.isPrivate) {
+        state.lastClosedTab = { tab: removed, index: idx };
+        showToast(`Closed ${removed.title}`, 'Undo', () => {
+          if (state.lastClosedTab) {
+            state.tabs.splice(state.lastClosedTab.index, 0, state.lastClosedTab.tab);
+            state.activeTabId = state.lastClosedTab.tab.id;
+            state.lastClosedTab = null;
+            state.toast = null;
+            render();
+          }
+        });
+      } else {
+        showToast('Private tab wiped');
+      }
+      render();
+    }
+
+    function closeAllPrivateTabs() {
+      state.tabs = state.tabs.filter(t => !t.isPrivate);
+      if (state.tabs.length === 0) {
+        createTab(false);
+        return;
+      }
+      if (!state.tabs.some(t => t.id === state.activeTabId)) {
+        state.activeTabId = state.tabs[0].id;
+      }
+      showToast('All private tabs closed and wiped');
+      render();
+    }
+
+    setInterval(() => {
+      let changed = false;
+      state.downloads.forEach(dl => {
+        if (dl.status === 'downloading' && dl.progress < 100) {
+          dl.progress = Math.min(100, dl.progress + 1);
+          dl.chunks = dl.chunks.map(c => Math.min(100, c + Math.floor(Math.random() * 4)));
+          if (dl.progress >= 100) {
+            dl.status = 'completed';
+            dl.speed = 'Done';
+            dl.downloaded = dl.size;
+            dl.chunks = dl.chunks.map(() => 100);
+          }
+          changed = true;
+        }
+      });
+      if (changed && (state.activeSheet === 'downloads' || state.activeSheet === null)) {
+        render();
+      }
+    }, 1500);
+
+    function renderViewport() {
+      const tab = getActiveTab();
+      const totalBlocked = state.trackerHistory.reduce((sum, item) => sum + item.count, 0);
+      const shapeClass = state.iconShape === 'circle' ? 'rounded-full' : state.iconShape === 'tile' ? 'rounded-xl' : 'rounded-2xl';
+
+      if (tab.url === 'aether://start') {
+        return `
+          <div class="px-4 pt-24 pb-28 space-y-5 overflow-y-auto h-full no-scrollbar">
+            <div class="glass-card rounded-3xl p-4 flex items-center justify-between">
+              <div class="flex items-center gap-3">
+                ${ICONS.emblem}
+                <div>
+                  <div class="text-sm font-semibold tracking-tight">Aether Shield Active</div>
+                  <div class="text-xs opacity-70">${totalBlocked} trackers blocked • ${state.dns.providers.find(p => p.id === state.dns.mode)?.name}</div>
+                </div>
+              </div>
+              <button onclick="openSheet('trackers')" class="px-3 py-1.5 rounded-full text-xs font-medium bg-blue-500/15 text-blue-400 border border-blue-500/25">
+                Logs
+              </button>
+            </div>
+
+            <div>
+              <div class="flex items-center justify-between px-1 mb-3">
+                <span class="text-xs font-semibold uppercase tracking-wider opacity-60">Speed Dial</span>
+                <div class="flex items-center gap-2">
+                  <button onclick="refreshFavicons()" class="text-xs opacity-70 hover:opacity-100 flex items-center gap-1 px-2 py-1 rounded-lg glass-card">
+                    ${ICONS.reload}
+                    <span>Sync Icons</span>
+                  </button>
+                  <button onclick="state.showAddSpeedDial = true; render();" class="text-xs font-medium text-blue-400 flex items-center gap-1 px-2.5 py-1 rounded-lg bg-blue-500/15">
+                    + Add
+                  </button>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-4 gap-3">
+                ${state.speedDial.map(item => `
+                  <button onclick="navigateTo('${item.url}')" class="flex flex-col items-center gap-2 group">
+                    <div class="w-14 h-14 ${shapeClass} glass-card flex items-center justify-center shadow-sm group-active:scale-95 transition-transform">
+                      ${renderFavicon(item.url, item.title, item.color, 'w-7 h-7')}
+                    </div>
+                    <span class="text-[11px] font-medium truncate w-full text-center opacity-85">${escapeHtml(item.title)}</span>
+                  </button>
+                `).join('')}
+                <button onclick="state.showAddSpeedDial = true; render();" class="flex flex-col items-center gap-2 group">
+                  <div class="w-14 h-14 ${shapeClass} border border-dashed border-slate-500/40 flex items-center justify-center opacity-70 group-hover:opacity-100">
+                    ${ICONS.plus}
+                  </div>
+                  <span class="text-[11px] font-medium opacity-70">New</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="glass-card rounded-3xl p-4 space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold uppercase tracking-wider opacity-60">Active Modules</span>
+                <button onclick="openSheet('addons')" class="text-xs text-blue-400 font-medium">Configure</button>
+              </div>
+              <div class="grid grid-cols-2 gap-2.5 text-xs">
+                <div onclick="openSheet('addons')" class="p-3 rounded-2xl bg-slate-500/10 cursor-pointer">
+                  <div class="opacity-60 mb-0.5">Private DNS</div>
+                  <div class="font-semibold truncate">${state.dns.providers.find(p => p.id === state.dns.mode)?.name}</div>
+                </div>
+                <div onclick="openSheet('addons')" class="p-3 rounded-2xl bg-slate-500/10 cursor-pointer">
+                  <div class="opacity-60 mb-0.5">Ad & Tracker</div>
+                  <div class="font-semibold capitalize">${state.adblock.level} Filter</div>
+                </div>
+                <div onclick="openSheet('addons')" class="p-3 rounded-2xl bg-slate-500/10 cursor-pointer">
+                  <div class="opacity-60 mb-0.5">Extensions</div>
+                  <div class="font-semibold">${state.extensions.filter(e => e.enabled).length} Enabled</div>
+                </div>
+                <div onclick="openSheet('addons')" class="p-3 rounded-2xl bg-slate-500/10 cursor-pointer">
+                  <div class="opacity-60 mb-0.5">Userscripts</div>
+                  <div class="font-semibold">${state.userscripts.filter(u => u.enabled).length} Running</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      if (tab.url === 'aether://private') {
+        return `
+          <div class="px-5 pt-28 pb-28 flex flex-col items-center text-center overflow-y-auto h-full no-scrollbar">
+            <div class="w-16 h-16 rounded-3xl bg-violet-500/20 border border-violet-400/30 text-violet-300 flex items-center justify-center mb-4">
+              ${ICONS.incognito}
+            </div>
+            <h2 class="text-lg font-bold tracking-tight mb-1">Private Session</h2>
+            <p class="text-xs opacity-70 max-w-xs leading-relaxed mb-6">
+              Aether discards browsing history, cookies, and tracker logs from this tab when you close it. Private DNS and Ad Block remain active.
+            </p>
+            <div class="w-full max-w-xs space-y-2 text-left text-xs">
+              <div class="glass-card p-3 rounded-2xl flex items-center justify-between">
+                <span>History & Cache Isolation</span>
+                <span class="text-violet-400 font-semibold">Enabled</span>
+              </div>
+              <div class="glass-card p-3 rounded-2xl flex items-center justify-between">
+                <span>Encrypted DNS Tunnel</span>
+                <span class="text-emerald-400 font-semibold">Active</span>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      const domain = getDomain(tab.url);
+      return `
+        <div class="px-4 pt-24 pb-28 overflow-y-auto h-full no-scrollbar">
+          <div class="glass-card rounded-3xl p-5 space-y-4 ${state.readerMode ? 'max-w-prose mx-auto' : ''}">
+            <div class="flex items-center justify-between border-b border-slate-500/15 pb-3">
+              <div class="flex items-center gap-2.5">
+                ${renderFavicon(tab.url, domain, '#3b82f6', 'w-6 h-6')}
+                <div>
+                  <div class="text-xs font-semibold">${escapeHtml(domain)}</div>
+                  <div class="text-[11px] opacity-60">${state.readerMode ? 'Reader View' : 'HTTPS • TLS 1.3'}</div>
+                </div>
+              </div>
+              <span class="px-2.5 py-1 rounded-full text-[11px] font-medium bg-emerald-500/15 text-emerald-400">
+                3 Trackers Blocked
+              </span>
+            </div>
+
+            <article class="space-y-3 ${state.readerMode ? 'text-[15px] leading-7' : 'text-sm leading-relaxed'}">
+              <h1 class="text-lg font-bold tracking-tight">${escapeHtml(domain)} — Live Page Preview</h1>
+              <p class="opacity-85">
+                Aether loaded this page over ${state.dns.providers.find(p => p.id === state.dns.mode)?.name} with ${state.extensions.filter(e => e.enabled).length} extensions and ${state.userscripts.filter(u => u.enabled).length} userscripts injected.
+              </p>
+              <div class="p-3.5 rounded-2xl bg-slate-500/10 font-mono text-xs overflow-x-auto">
+                GET ${escapeHtml(tab.url)}<br/>
+                DNS: ${state.dns.mode.toUpperCase()} | Filter: ${state.adblock.level.toUpperCase()}
+              </div>
+              <p class="opacity-80">
+                Use the top bar to enter any URL or search term, toggle Reader View with the text icon, or inspect blocked requests via the shield badge.
+              </p>
+            </article>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderTopBar() {
+      const tab = getActiveTab();
+      const totalBlocked = state.trackerHistory.reduce((sum, item) => sum + item.count, 0);
+      const displayUrl = tab.url.startsWith('aether://') ? '' : tab.url;
+
+      return `
+        <header class="absolute top-3 left-3 right-3 z-30">
+          <div class="glass-bar rounded-full px-3 py-2 flex items-center gap-2 ${tab.isPrivate ? 'private-bar-glow' : ''}">
+            <button onclick="openSheet('addons')" class="flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold ${tab.isPrivate ? 'bg-violet-500/20 text-violet-300' : 'bg-blue-500/15 text-blue-400'} shrink-0">
+              ${tab.isPrivate ? ICONS.incognito : ICONS.shield}
+              <span>${tab.isPrivate ? 'Private' : totalBlocked}</span>
+            </button>
+
+            <form onsubmit="event.preventDefault(); navigateTo(this.urlInput.value);" class="flex-1 flex items-center min-w-0">
+              <input
+                name="urlInput"
+                type="text"
+                value="${escapeHtml(displayUrl)}"
+                placeholder="${tab.isPrivate ? 'Search privately or enter URL' : 'Search or type URL'}"
+                class="w-full bg-transparent text-xs font-medium focus:outline-none placeholder:opacity-55 truncate"
+              />
+            </form>
+
+            ${!tab.url.startsWith('aether://') ? `
+              <button onclick="state.readerMode = !state.readerMode; render();" title="Reader Mode" class="p-1.5 rounded-full ${state.readerMode ? 'bg-blue-500 text-white' : 'opacity-70 hover:opacity-100'}">
+                ${ICONS.reader}
+              </button>
+            ` : ''}
+
+            <button onclick="triggerReload(this)" title="Reload" class="p-1.5 rounded-full opacity-75 hover:opacity-100">
+              ${ICONS.reload}
+            </button>
+          </div>
+        </header>
+      `;
+    }
+
+    function renderBottomBar() {
+      const tab = getActiveTab();
+      const activeDownloads = state.downloads.filter(d => d.status === 'downloading').length;
+
+      return `
+        <nav class="absolute bottom-3 left-3 right-3 z-30">
+          <div class="glass-bar rounded-full px-4 py-2 flex items-center justify-between ${tab.isPrivate ? 'private-bar-glow' : ''}">
+            <button onclick="goBack()" class="p-2 rounded-full ${tab.historyIdx > 0 ? 'opacity-90 active:scale-90' : 'opacity-30 pointer-events-none'}">
+              ${ICONS.back}
+            </button>
+
+            <button onclick="goForward()" class="p-2 rounded-full ${tab.historyIdx < tab.history.length - 1 ? 'opacity-90 active:scale-90' : 'opacity-30 pointer-events-none'}">
+              ${ICONS.forward}
+            </button>
+
+            <button onclick="goHome()" class="p-2 rounded-full opacity-90 active:scale-90">
+              ${ICONS.home}
+            </button>
+
+            <button onclick="openSheet('tabs')" class="px-2.5 py-1 rounded-xl border-2 ${tab.isPrivate ? 'border-violet-400 text-violet-300' : 'border-current'} text-xs font-bold active:scale-90">
+              ${state.tabs.length}
+            </button>
+
+            <button onclick="openSheet('menu')" class="relative p-2 rounded-full opacity-90 active:scale-90">
+              ${ICONS.menu}
+              ${activeDownloads > 0 ? `<span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-blue-500 pulse-dot"></span>` : ''}
+            </button>
+          </div>
+        </nav>
+      `;
+    }
+
+    function renderSheets() {
+      if (!state.activeSheet && !state.showAddSpeedDial && !state.showNewDownload && !state.editingScriptId) return '';
+
+      if (state.showAddSpeedDial) {
+        return `
+          <div class="absolute inset-0 z-50 modal-backdrop flex items-end justify-center p-3" onclick="if(event.target===this){state.showAddSpeedDial=false;render();}">
+            <form onsubmit="event.preventDefault(); addSpeedDialItem(this.title.value, this.url.value);" class="w-full glass-bar rounded-3xl p-5 space-y-4 bottom-sheet">
+              <div class="flex items-center justify-between">
+                <h3 class="text-sm font-bold">Add Speed Dial Shortcut</h3>
+                <button type="button" onclick="state.showAddSpeedDial=false;render();" class="p-1.5 rounded-full bg-slate-500/15">${ICONS.close}</button>
+              </div>
+              <input name="title" required placeholder="Site Title (e.g. Cloudflare)" class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-500/15 text-xs focus:outline-none" />
+              <input name="url" required placeholder="URL (e.g. cloudflare.com)" class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-500/15 text-xs focus:outline-none" />
+              <button type="submit" class="w-full py-2.5 rounded-2xl bg-blue-600 text-white text-xs font-semibold">Save Shortcut</button>
+            </form>
+          </div>
+        `;
+      }
+
+      if (state.showNewDownload) {
+        return `
+          <div class="absolute inset-0 z-50 modal-backdrop flex items-end justify-center p-3" onclick="if(event.target===this){state.showNewDownload=false;render();}">
+            <form onsubmit="event.preventDefault(); startNewDownload(this.url.value, this.threads.value);" class="w-full glass-bar rounded-3xl p-5 space-y-4 bottom-sheet">
+              <div class="flex items-center justify-between">
+                <h3 class="text-sm font-bold">New Multi-Part Download</h3>
+                <button type="button" onclick="state.showNewDownload=false;render();" class="p-1.5 rounded-full bg-slate-500/15">${ICONS.close}</button>
+              </div>
+              <input name="url" required placeholder="https://example.com/archive.zip" class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-500/15 text-xs focus:outline-none" />
+              <div>
+                <div class="flex justify-between text-xs mb-1">
+                  <span>Parallel Segments</span>
+                  <span id="threadCountLabel" class="font-bold text-blue-400">16 Parts</span>
+                </div>
+                <input name="threads" type="range" min="1" max="32" value="16" oninput="document.getElementById('threadCountLabel').textContent = this.value + ' Parts'" class="w-full" />
+              </div>
+              <button type="submit" class="w-full py-2.5 rounded-2xl bg-blue-600 text-white text-xs font-semibold">Start Download</button>
+            </form>
+          </div>
+        `;
+      }
+
+      if (state.editingScriptId) {
+        const script = state.userscripts.find(s => s.id === state.editingScriptId);
+        if (script) {
+          return `
+            <div class="absolute inset-0 z-50 modal-backdrop flex items-end justify-center p-3" onclick="if(event.target===this){state.editingScriptId=null;render();}">
+              <form onsubmit="event.preventDefault(); saveUserscript('${script.id}', this.name.value, this.match.value, this.code.value);" class="w-full glass-bar rounded-3xl p-5 space-y-3 bottom-sheet">
+                <div class="flex items-center justify-between">
+                  <h3 class="text-sm font-bold">Edit Userscript</h3>
+                  <button type="button" onclick="state.editingScriptId=null;render();" class="p-1.5 rounded-full bg-slate-500/15">${ICONS.close}</button>
+                </div>
+                <input name="name" value="${escapeHtml(script.name)}" required class="w-full px-3 py-2 rounded-xl bg-slate-500/15 text-xs font-semibold" />
+                <input name="match" value="${escapeHtml(script.match)}" required class="w-full px-3 py-2 rounded-xl bg-slate-500/15 text-xs font-mono" />
+                <textarea name="code" rows="6" class="w-full p-3 rounded-xl bg-slate-950/80 text-emerald-300 font-mono text-[11px] focus:outline-none">${escapeHtml(script.code)}</textarea>
+                <button type="submit" class="w-full py-2.5 rounded-2xl bg-blue-600 text-white text-xs font-semibold">Save Script</button>
+              </form>
+            </div>
+          `;
+        }
+      }
+
+      if (state.activeSheet === 'menu') {
+        return `
+          <div class="absolute inset-0 z-40 modal-backdrop flex items-end justify-center p-3" onclick="if(event.target===this){state.activeSheet=null;render();}">
+            <div class="w-full glass-bar rounded-3xl p-4 space-y-4 bottom-sheet">
+              <div class="grid grid-cols-4 gap-2 text-center text-xs">
+                <button onclick="createTab(false)" class="p-3 rounded-2xl bg-slate-500/10 flex flex-col items-center gap-1.5">
+                  ${ICONS.plus}
+                  <span>New Tab</span>
+                </button>
+                <button onclick="createTab(true)" class="p-3 rounded-2xl bg-violet-500/15 text-violet-300 flex flex-col items-center gap-1.5">
+                  ${ICONS.incognito}
+                  <span>Private</span>
+                </button>
+                <button onclick="openSheet('downloads')" class="p-3 rounded-2xl bg-slate-500/10 flex flex-col items-center gap-1.5">
+                  ${ICONS.download}
+                  <span>Downloads</span>
+                </button>
+                <button onclick="openSheet('trackers')" class="p-3 rounded-2xl bg-slate-500/10 flex flex-col items-center gap-1.5">
+                  ${ICONS.chart}
+                  <span>Trackers</span>
+                </button>
+              </div>
+
+              <div class="space-y-1.5 text-xs">
+                <button onclick="openSheet('addons')" class="w-full p-3.5 rounded-2xl bg-slate-500/10 flex items-center justify-between">
+                  <span class="flex items-center gap-2.5 font-semibold">${ICONS.puzzle} Add-ons (DNS, Extensions, Ad Block, Scripts)</span>
+                  <span class="opacity-60">›</span>
+                </button>
+                <button onclick="openSheet('settings')" class="w-full p-3.5 rounded-2xl bg-slate-500/10 flex items-center justify-between">
+                  <span class="flex items-center gap-2.5 font-semibold">${ICONS.settings} Browser Settings</span>
+                  <span class="opacity-60">›</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      if (state.activeSheet === 'tabs') {
+        const hasPrivate = state.tabs.some(t => t.isPrivate);
+        return `
+          <div class="absolute inset-0 z-40 modal-backdrop flex flex-col justify-end p-3" onclick="if(event.target===this){state.activeSheet=null;render();}">
+            <div class="w-full max-h-[82%] glass-bar rounded-3xl p-4 flex flex-col bottom-sheet">
+              <div class="flex items-center justify-between pb-3 border-b border-slate-500/15">
+                <span class="text-sm font-bold">${state.tabs.length} Open Tabs</span>
+                <div class="flex items-center gap-2">
+                  ${hasPrivate ? `<button onclick="closeAllPrivateTabs()" class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-violet-500/20 text-violet-300">Wipe Private</button>` : ''}
+                  <button onclick="createTab(true)" class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-violet-600 text-white">+ Private</button>
+                  <button onclick="createTab(false)" class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-blue-600 text-white">+ Tab</button>
+                </div>
+              </div>
+
+              <div class="text-[11px] opacity-60 py-2 text-center">Swipe any tab card left or right to close</div>
+
+              <div class="space-y-2.5 overflow-y-auto no-scrollbar py-1">
+                ${state.tabs.map(t => {
+                  const active = t.id === state.activeTabId;
+                  return `
+                    <div class="relative rounded-2xl overflow-hidden bg-rose-600">
+                      <div class="absolute inset-0 px-4 flex items-center justify-between text-white text-xs font-semibold">
+                        <span class="flex items-center gap-1.5">${ICONS.trash} Close</span>
+                        <span class="flex items-center gap-1.5">Close ${ICONS.trash}</span>
+                      </div>
+                      <div
+                        data-tab-id="${t.id}"
+                        onpointerdown="startTabSwipe(event, ${t.id})"
+                        onclick="if(!window._wasSwiping){state.activeTabId=${t.id};state.activeSheet=null;render();}"
+                        class="tab-swipe-card relative p-3.5 rounded-2xl ${t.isPrivate ? 'bg-slate-900 border border-violet-500/40' : 'bg-slate-800 border border-white/10'} ${active ? 'ring-2 ring-blue-500' : ''} flex items-center justify-between cursor-pointer"
+                      >
+                        <div class="flex items-center gap-3 min-w-0">
+                          ${renderFavicon(t.url, t.title, t.isPrivate ? '#8b5cf6' : '#3b82f6', 'w-6 h-6')}
+                          <div class="min-w-0">
+                            <div class="text-xs font-semibold text-white truncate flex items-center gap-1.5">
+                              <span>${escapeHtml(t.title)}</span>
+                              ${t.isPrivate ? '<span class="px-1.5 py-0.2 rounded bg-violet-500/25 text-violet-300 text-[10px]">Private</span>' : ''}
+                            </div>
+                            <div class="text-[11px] text-slate-400 truncate">${escapeHtml(t.url)}</div>
+                          </div>
+                        </div>
+                        <button onclick="event.stopPropagation(); closeTab(${t.id});" class="p-1.5 rounded-full bg-white/10 text-slate-300 hover:text-white">
+                          ${ICONS.close}
+                        </button>
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      if (state.activeSheet === 'addons') {
+        return `
+          <div class="absolute inset-0 z-40 modal-backdrop flex flex-col justify-end p-3" onclick="if(event.target===this){state.activeSheet=null;render();}">
+            <div class="w-full max-h-[85%] glass-bar rounded-3xl p-4 flex flex-col bottom-sheet">
+              <div class="flex items-center justify-between pb-3 border-b border-slate-500/15">
+                <h3 class="text-sm font-bold">Add-ons & Network Protection</h3>
+                <button onclick="state.activeSheet=null;render();" class="p-1.5 rounded-full bg-slate-500/15">${ICONS.close}</button>
+              </div>
+
+              <div class="space-y-4 overflow-y-auto no-scrollbar py-3 text-xs">
+                <section class="glass-card rounded-2xl p-3.5 space-y-2.5">
+                  <div class="flex items-center justify-between">
+                    <span class="font-bold flex items-center gap-2 text-blue-400">${ICONS.dns} Private DNS (DoH)</span>
+                    <span class="text-[11px] opacity-60">Encrypted</span>
+                  </div>
+                  <div class="space-y-1.5">
+                    ${state.dns.providers.map(p => `
+                      <label onclick="state.dns.mode='${p.id}';render();" class="flex items-center justify-between p-2.5 rounded-xl ${state.dns.mode === p.id ? 'bg-blue-500/20 border border-blue-500/40' : 'bg-slate-500/10'} cursor-pointer">
+                        <div>
+                          <div class="font-semibold">${p.name}</div>
+                          <div class="text-[10px] opacity-65 font-mono">${p.endpoint}</div>
+                        </div>
+                        <span class="text-[11px] font-mono text-emerald-400">${p.latency}</span>
+                      </label>
+                    `).join('')}
+                  </div>
+                  ${state.dns.mode === 'custom' ? `
+                    <input value="${escapeHtml(state.dns.customUrl)}" onchange="state.dns.customUrl=this.value" placeholder="https://dns.example.com/dns-query" class="w-full px-3 py-2 rounded-xl bg-slate-500/15 font-mono text-[11px]" />
+                  ` : ''}
+                </section>
+
+                <section class="glass-card rounded-2xl p-3.5 space-y-2.5">
+                  <div class="flex items-center justify-between">
+                    <span class="font-bold flex items-center gap-2 text-emerald-400">${ICONS.shield} Ad & Tracker Blocker</span>
+                    <div class="flex gap-1">
+                      ${['off', 'standard', 'strict'].map(lvl => `
+                        <button onclick="state.adblock.level='${lvl}';render();" class="px-2 py-0.5 rounded-lg capitalize ${state.adblock.level === lvl ? 'bg-emerald-600 text-white font-semibold' : 'bg-slate-500/15'}">${lvl}</button>
+                      `).join('')}
+                    </div>
+                  </div>
+                  <div class="space-y-1.5">
+                    ${state.adblock.lists.map(list => `
+                      <div onclick="listToggle('${list.id}')" class="flex items-center justify-between p-2 rounded-xl bg-slate-500/10 cursor-pointer">
+                        <div>
+                          <div class="font-semibold">${list.name}</div>
+                          <div class="text-[10px] opacity-60">${list.rules}</div>
+                        </div>
+                        <input type="checkbox" ${list.enabled ? 'checked' : ''} class="accent-emerald-500" />
+                      </div>
+                    `).join('')}
+                  </div>
+                </section>
+
+                <section class="glass-card rounded-2xl p-3.5 space-y-2.5">
+                  <div class="font-bold flex items-center gap-2 text-amber-400">${ICONS.puzzle} Extensions</div>
+                  ${state.extensions.map(ext => `
+                    <div class="p-2.5 rounded-xl bg-slate-500/10 flex items-start justify-between gap-2">
+                      <div>
+                        <div class="font-semibold">${ext.name} <span class="opacity-50 font-normal">v${ext.version}</span></div>
+                        <div class="text-[11px] opacity-75 mt-0.5">${ext.desc}</div>
+                        <div class="text-[10px] opacity-50 mt-0.5">Permission: ${ext.perms}</div>
+                      </div>
+                      <button onclick="extToggle('${ext.id}')" class="px-2.5 py-1 rounded-full text-[11px] font-semibold ${ext.enabled ? 'bg-blue-600 text-white' : 'bg-slate-500/20'}">
+                        ${ext.enabled ? 'On' : 'Off'}
+                      </button>
+                    </div>
+                  `).join('')}
+                </section>
+
+                <section class="glass-card rounded-2xl p-3.5 space-y-2.5">
+                  <div class="flex items-center justify-between">
+                    <span class="font-bold flex items-center gap-2 text-purple-400">${ICONS.code} Userscripts</span>
+                    <button onclick="addNewUserscript()" class="px-2.5 py-1 rounded-lg bg-purple-500/20 text-purple-300 font-semibold">+ New Script</button>
+                  </div>
+                  ${state.userscripts.map(us => `
+                    <div class="p-2.5 rounded-xl bg-slate-500/10 space-y-1.5">
+                      <div class="flex items-center justify-between">
+                        <span class="font-semibold">${escapeHtml(us.name)}</span>
+                        <div class="flex items-center gap-1.5">
+                          <button onclick="state.editingScriptId='${us.id}';render();" class="px-2 py-0.5 rounded bg-slate-500/20 text-[10px]">Edit</button>
+                          <button onclick="scriptToggle('${us.id}')" class="px-2 py-0.5 rounded text-[10px] font-semibold ${us.enabled ? 'bg-purple-600 text-white' : 'bg-slate-500/20'}">${us.enabled ? 'On' : 'Off'}</button>
+                        </div>
+                      </div>
+                      <div class="text-[10px] font-mono opacity-60">${escapeHtml(us.match)}</div>
+                      <div class="text-[11px] opacity-75">${escapeHtml(us.desc)}</div>
+                    </div>
+                  `).join('')}
+                </section>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      if (state.activeSheet === 'downloads') {
+        return `
+          <div class="absolute inset-0 z-40 modal-backdrop flex flex-col justify-end p-3" onclick="if(event.target===this){state.activeSheet=null;render();}">
+            <div class="w-full max-h-[84%] glass-bar rounded-3xl p-4 flex flex-col bottom-sheet">
+              <div class="flex items-center justify-between pb-3 border-b border-slate-500/15">
+                <h3 class="text-sm font-bold">Multi-Part Download Manager</h3>
+                <div class="flex items-center gap-2">
+                  <button onclick="state.showNewDownload=true;render();" class="px-3 py-1 rounded-full bg-blue-600 text-white text-xs font-semibold">+ URL</button>
+                  <button onclick="state.activeSheet=null;render();" class="p-1.5 rounded-full bg-slate-500/15">${ICONS.close}</button>
+                </div>
+              </div>
+
+              <div class="space-y-3 overflow-y-auto no-scrollbar py-3 text-xs">
+                ${state.downloads.map(dl => `
+                  <div class="glass-card rounded-2xl p-3.5 space-y-2.5">
+                    <div class="flex items-start justify-between gap-2">
+                      <div class="min-w-0">
+                        <div class="font-semibold truncate">${escapeHtml(dl.filename)}</div>
+                        <div class="text-[11px] opacity-65 mt-0.5">${dl.downloaded} / ${dl.size} • ${dl.threads} segments • ${dl.speed}</div>
+                      </div>
+                      <button onclick="toggleDownload('${dl.id}')" class="px-2.5 py-1 rounded-full text-[11px] font-semibold ${dl.status === 'downloading' ? 'bg-amber-500/20 text-amber-300' : dl.status === 'paused' ? 'bg-blue-600 text-white' : 'bg-emerald-500/20 text-emerald-300'}">
+                        ${dl.status === 'downloading' ? 'Pause' : dl.status === 'paused' ? 'Resume' : 'Done'}
+                      </button>
+                    </div>
+
+                    <div class="grid gap-1" style="grid-template-columns: repeat(${Math.min(dl.chunks.length, 16)}, minmax(0, 1fr));">
+                      ${dl.chunks.map(pct => `
+                        <div class="h-2 rounded-sm bg-slate-500/20 overflow-hidden">
+                          <div class="h-full ${dl.status === 'completed' ? 'bg-emerald-500' : 'bg-blue-500'} transition-all" style="width: ${pct}%"></div>
+                        </div>
+                      `).join('')}
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      if (state.activeSheet === 'trackers') {
+        const total = state.trackerHistory.reduce((s, i) => s + i.count, 0);
+        return `
+          <div class="absolute inset-0 z-40 modal-backdrop flex flex-col justify-end p-3" onclick="if(event.target===this){state.activeSheet=null;render();}">
+            <div class="w-full max-h-[82%] glass-bar rounded-3xl p-4 flex flex-col bottom-sheet">
+              <div class="flex items-center justify-between pb-3 border-b border-slate-500/15">
+                <div>
+                  <h3 class="text-sm font-bold">Ads & Tracker History</h3>
+                  <p class="text-[11px] opacity-65">${total} requests blocked across standard tabs</p>
+                </div>
+                <div class="flex items-center gap-2">
+                  <button onclick="state.trackerHistory=[];render();" class="px-2.5 py-1 rounded-full bg-rose-500/20 text-rose-300 text-[11px] font-semibold">Clear</button>
+                  <button onclick="state.activeSheet=null;render();" class="p-1.5 rounded-full bg-slate-500/15">${ICONS.close}</button>
+                </div>
+              </div>
+
+              <div class="space-y-2 overflow-y-auto no-scrollbar py-3 text-xs">
+                ${state.trackerHistory.length === 0 ? `
+                  <div class="text-center py-8 opacity-60">No blocked tracker events recorded.</div>
+                ` : state.trackerHistory.map(item => `
+                  <div class="glass-card rounded-2xl p-3 flex items-center justify-between">
+                    <div>
+                      <div class="font-mono font-semibold text-rose-400">${escapeHtml(item.domain)}</div>
+                      <div class="text-[11px] opacity-65">${item.category} • on ${escapeHtml(item.source)} • ${item.time}</div>
+                    </div>
+                    <span class="px-2.5 py-1 rounded-full bg-slate-500/15 font-bold">${item.count}x</span>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      if (state.activeSheet === 'settings') {
+        return `
+          <div class="absolute inset-0 z-40 modal-backdrop flex flex-col justify-end p-3" onclick="if(event.target===this){state.activeSheet=null;render();}">
+            <div class="w-full max-h-[82%] glass-bar rounded-3xl p-4 flex flex-col bottom-sheet">
+              <div class="flex items-center justify-between pb-3 border-b border-slate-500/15">
+                <div class="flex items-center gap-2.5">
+                  ${ICONS.emblem}
+                  <div>
+                    <h3 class="text-sm font-bold">Aether Browser Settings</h3>
+                    <p class="text-[11px] opacity-60">v1.0 • R8 Release Ready</p>
+                  </div>
+                </div>
+                <button onclick="state.activeSheet=null;render();" class="p-1.5 rounded-full bg-slate-500/15">${ICONS.close}</button>
+              </div>
+
+              <div class="space-y-4 overflow-y-auto no-scrollbar py-3 text-xs">
+                <div class="glass-card rounded-2xl p-3.5 space-y-2">
+                  <div class="font-semibold">Surface Theme</div>
+                  <div class="grid grid-cols-3 gap-2">
+                    ${['light', 'dark', 'amoled'].map(t => `
+                      <button onclick="state.theme='${t}';applyTheme();render();" class="py-2 rounded-xl capitalize font-semibold ${state.theme === t ? 'bg-blue-600 text-white' : 'bg-slate-500/15'}">${t}</button>
+                    `).join('')}
+                  </div>
+                </div>
+
+                <div class="glass-card rounded-2xl p-3.5 space-y-2">
+                  <div class="flex justify-between font-semibold">
+                    <span>Glass Blur Intensity</span>
+                    <span class="text-blue-400">${state.blurPx}px</span>
+                  </div>
+                  <input type="range" min="0" max="36" value="${state.blurPx}" oninput="state.blurPx=Number(this.value);applyTheme();render();" class="w-full" />
+                </div>
+
+                <div class="glass-card rounded-2xl p-3.5 space-y-2">
+                  <div class="font-semibold">Speed Dial Icon Shape</div>
+                  <div class="grid grid-cols-3 gap-2">
+                    ${['squircle', 'circle', 'tile'].map(s => `
+                      <button onclick="state.iconShape='${s}';render();" class="py-2 rounded-xl capitalize font-semibold ${state.iconShape === s ? 'bg-blue-600 text-white' : 'bg-slate-500/15'}">${s}</button>
+                    `).join('')}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      return '';
+    }
+
+    function openSheet(name) {
+      state.activeSheet = name;
+      render();
+    }
+
+    function triggerReload(btn) {
+      btn.classList.add('spin-once');
+      setTimeout(() => btn.classList.remove('spin-once'), 600);
+      showToast('Page reloaded');
+    }
+
+    function refreshFavicons() {
+      state.faviconCacheBust++;
+      render();
+      showToast('Site icons synced');
+    }
+
+    function addSpeedDialItem(title, url) {
+      const cleanUrl = /^https?:\/\//i.test(url) ? url : 'https://' + url;
+      state.speedDial.push({
+        id: 'sd_' + Date.now(),
+        title: title.trim(),
+        url: cleanUrl.trim(),
+        color: '#2563eb'
+      });
+      state.showAddSpeedDial = false;
+      render();
+      showToast(`Added ${title}`);
+    }
+
+    function listToggle(id) {
+      const item = state.adblock.lists.find(l => l.id === id);
+      if (item) item.enabled = !item.enabled;
+      render();
+    }
+
+    function extToggle(id) {
+      const item = state.extensions.find(e => e.id === id);
+      if (item) item.enabled = !item.enabled;
+      render();
+    }
+
+    function scriptToggle(id) {
+      const item = state.userscripts.find(u => u.id === id);
+      if (item) item.enabled = !item.enabled;
+      render();
+    }
+
+    function addNewUserscript() {
+      const id = 'us_' + Date.now();
+      state.userscripts.push({
+        id,
+        name: 'Custom Userscript',
+        match: '*://*/*',
+        desc: 'Runs custom JavaScript on matching hosts.',
+        enabled: true,
+        code: "// ==UserScript==\n// @name Custom Userscript\n// @match *://*/*\n// ==/UserScript==\nconsole.log('Aether userscript active');"
+      });
+      state.editingScriptId = id;
+      render();
+    }
+
+    function saveUserscript(id, name, match, code) {
+      const item = state.userscripts.find(u => u.id === id);
+      if (item) {
+        item.name = name;
+        item.match = match;
+        item.code = code;
+      }
+      state.editingScriptId = null;
+      render();
+      showToast('Userscript saved');
+    }
+
+    function startNewDownload(url, threads) {
+      const parts = Number(threads) || 8;
+      const filename = url.split('/').pop()?.split('?')[0] || 'download.bin';
+      state.downloads.unshift({
+        id: 'dl_' + Date.now(),
+        filename,
+        size: '240.0 MB',
+        downloaded: '12.0 MB',
+        progress: 5,
+        speed: '21.6 MB/s',
+        threads: parts,
+        status: 'downloading',
+        chunks: Array.from({ length: parts }, (_, i) => (i % 3 === 0 ? 12 : 4))
+      });
+      state.showNewDownload = false;
+      state.activeSheet = 'downloads';
+      render();
+    }
+
+    function toggleDownload(id) {
+      const dl = state.downloads.find(d => d.id === id);
+      if (!dl || dl.status === 'completed') return;
+      if (dl.status === 'downloading') {
+        dl.status = 'paused';
+        dl.speed = 'Paused';
+      } else {
+        dl.status = 'downloading';
+        dl.speed = '19.2 MB/s';
+      }
+      render();
+    }
+
+    window.startTabSwipe = function(e, tabId) {
+      const card = e.currentTarget;
+      const startX = e.clientX;
+      let deltaX = 0;
+      window._wasSwiping = false;
+
+      card.style.transition = 'none';
+
+      function onMove(ev) {
+        deltaX = ev.clientX - startX;
+        if (Math.abs(deltaX) > 6) window._wasSwiping = true;
+        const rotate = deltaX * 0.03;
+        const opacity = Math.max(0.35, 1 - Math.abs(deltaX) / 340);
+        card.style.transform = `translateX(${deltaX}px) rotate(${rotate}deg)`;
+        card.style.opacity = opacity;
+      }
+
+      function onUp() {
+        window.removeEventListener('pointermove', onMove);
+        window.removeEventListener('pointerup', onUp);
+        const threshold = card.offsetWidth * 0.35;
+        if (Math.abs(deltaX) >= threshold) {
+          card.style.transition = 'transform 0.2s ease, opacity 0.2s ease';
+          card.style.transform = `translateX(${deltaX > 0 ? 420 : -420}px)`;
+          card.style.opacity = '0';
+          setTimeout(() => closeTab(tabId), 180);
+        } else {
+          card.style.transition = 'transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease';
+          card.style.transform = 'translateX(0px) rotate(0deg)';
+          card.style.opacity = '1';
+        }
+        setTimeout(() => { window._wasSwiping = false; }, 50);
+      }
+
+      window.addEventListener('pointermove', onMove);
+      window.addEventListener('pointerup', onUp);
+    };
+
+    function render() {
+      applyTheme();
+      const app = document.getElementById('app');
+      app.innerHTML = `
+        ${renderTopBar()}
+        ${renderViewport()}
+        ${renderBottomBar()}
+        ${renderSheets()}
+        ${state.toast ? `
+          <div class="absolute bottom-20 left-4 right-4 z-50 flex justify-center pointer-events-none">
+            <div class="glass-bar px-4 py-2.5 rounded-full text-xs font-medium flex items-center gap-3 pointer-events-auto">
+              <span>${escapeHtml(state.toast.msg)}</span>
+              ${state.toast.actionLabel ? `<button onclick="state.toast.onAction()" class="text-blue-400 font-bold">${state.toast.actionLabel}</button>` : ''}
+            </div>
+          </div>
+        ` : ''}
+      `;
+    }
+
+    render();
+  </script>
+</body>
+</html>
