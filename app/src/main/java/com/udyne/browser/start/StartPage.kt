@@ -1,0 +1,79 @@
+package com.udyne.browser.start
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.udyne.browser.R
+import com.udyne.browser.ui.theme.barColors
+import com.udyne.browser.ui.theme.fdp
+
+@Composable
+fun StartPage(onOpen: (String) -> Unit, viewModel: StartPageViewModel = viewModel()) {
+    val showFavorites by viewModel.favoritesVisible.collectAsStateWithLifecycle()
+    val showPrivacy by viewModel.privacyVisible.collectAsStateWithLifecycle()
+    val blocked by viewModel.totalBlocked.collectAsStateWithLifecycle()
+    var customizing by rememberSaveable { mutableStateOf(false) }
+    Box(
+        contentAlignment = Alignment.TopCenter,
+        modifier = Modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background)
+            .verticalScroll(rememberScrollState()),
+    ) {
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(32.fdp),
+            modifier = Modifier
+                .widthIn(max = 600.fdp)
+                .fillMaxWidth()
+                .padding(horizontal = 16.fdp, vertical = 48.fdp),
+        ) {
+            if (showFavorites) Favorites(onOpen)
+            if (showPrivacy) PrivacyReport(blocked)
+            if (!showFavorites && !showPrivacy) {
+                Text(stringResource(R.string.start_empty), textAlign = TextAlign.Center)
+            }
+            EditButton { customizing = true }
+        }
+    }
+    if (customizing) {
+        CustomizeSheet(
+            favorites = SectionToggle(showFavorites, viewModel::setFavoritesVisible),
+            privacy = SectionToggle(showPrivacy, viewModel::setPrivacyVisible),
+            onClose = { customizing = false },
+        )
+    }
+}
+
+@Composable
+private fun EditButton(onClick: () -> Unit) {
+    Surface(
+        onClick = onClick,
+        shape = RoundedCornerShape(30.fdp),
+        color = barColors.pill,
+        contentColor = Color.White,
+    ) {
+        Text(
+            text = stringResource(R.string.edit),
+            style = MaterialTheme.typography.titleMedium,
+            modifier = Modifier.padding(horizontal = 24.fdp, vertical = 12.fdp),
+        )
+    }
+}

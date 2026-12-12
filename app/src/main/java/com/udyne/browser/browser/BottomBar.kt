@@ -1,0 +1,63 @@
+package com.udyne.browser.browser
+
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.ExperimentalSharedTransitionApi
+import androidx.compose.animation.SharedTransitionLayout
+import androidx.compose.animation.SizeTransform
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.input.TextFieldValue
+
+class BrowserActions(
+    val startEdit: () -> Unit,
+    val draftChange: (TextFieldValue) -> Unit,
+    val submit: () -> Unit,
+    val cancel: () -> Unit,
+    val reload: () -> Unit,
+    val back: () -> Unit,
+    val forward: () -> Unit,
+    val share: () -> Unit,
+    val zoom: (Int) -> Unit,
+    val toggleBlocking: () -> Unit,
+    val expand: () -> Unit,
+    val open: (String) -> Unit,
+)
+
+/** Kolom alamat berubah bentuk menjadi pill melayang saat halaman di-scroll. */
+@OptIn(ExperimentalSharedTransitionApi::class)
+@Composable
+fun BottomBar(
+    state: BrowserState,
+    editing: Boolean,
+    draft: TextFieldValue,
+    actions: BrowserActions,
+    onExpandedHeight: (Int) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    SharedTransitionLayout(modifier) {
+        AnimatedContent(
+            targetState = state.barCollapsed && !editing,
+            transitionSpec = {
+                (fadeIn(tween(220)) togetherWith fadeOut(tween(160)))
+                    .using(SizeTransform(clip = false))
+            },
+            contentAlignment = Alignment.BottomCenter,
+            label = "bottomBar",
+        ) { collapsed ->
+            val morph = Modifier.sharedBounds(
+                rememberSharedContentState(key = "address"),
+                this@AnimatedContent,
+            )
+            if (collapsed) {
+                FloatingPill(state, actions.expand, morph)
+            } else {
+                ExpandedBar(state, editing, draft, actions, onExpandedHeight, morph)
+            }
+        }
+    }
+}

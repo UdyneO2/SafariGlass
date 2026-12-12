@@ -1,0 +1,30 @@
+<resources>
+    <string name="app_name">Peramban</string>
+    <string name="back">Kembali</string>
+    <string name="forward">Maju</string>
+    <string name="share">Bagikan</string>
+    <string name="bookmarks">Bookmark</string>
+    <string name="tabs">Tab</string>
+    <string name="reload">Muat ulang</string>
+    <string name="stop">Hentikan</string>
+    <string name="page_settings">Pengaturan halaman</string>
+    <string name="text_larger">Perbesar teks</string>
+    <string name="text_smaller">Perkecil teks</string>
+    <string name="address_hint">Cari atau masukkan situs</string>
+    <string name="cancel">Batal</string>
+    <string name="favorites">Favorit</string>
+    <string name="start_empty">Semua bagian disembunyikan. Tekan Edit untuk menampilkannya.</string>
+    <string name="edit">Edit</string>
+    <string name="customize_title">Atur Halaman Awal</string>
+    <string name="close">Tutup</string>
+    <string name="frequently_visited">Sering Dikunjungi</string>
+    <string name="privacy_report">Laporan Privasi</string>
+    <string name="reading_list">Daftar Bacaan</string>
+    <string name="recently_closed">Tab yang Baru Ditutup</string>
+    <string name="coming_later">Belum tersedia</string>
+    <string name="load_failed">Halaman tidak bisa dibuka</string>
+    <string name="retry">Coba lagi</string>
+    <string name="privacy_summary">Permintaan pelacak yang sudah diblokir: %1$d. Daftar pemblokiran masih dasar.</string>
+    <string name="blocking_on">Aktifkan pemblokir pelacak</string>
+    <string name="blocking_off">Matikan pemblokir pelacak</string>
+</resources>
