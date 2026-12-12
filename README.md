@@ -1,12 +1,18 @@
-# Aether Browser Android
+# Peramban
 
-Android WebView wrapper bundling `aether_browser.html` with automated GitHub Actions CI, R8 full-mode shrinking, and automatic release signing.
+Browser Android (Jetpack Compose + WebView) dengan UI bergaya Safari. Rencana lengkap ada di `plan.md`.
 
-## Update Workflow
-1. Preview and test updates in `aether_browser.html`.
-2. Replace `app/src/main/assets/aether_browser.html` with the updated HTML file.
-3. Push to `main` to build a signed R8 release APK and publish a GitHub Release.
+## Build
+- GitHub: push isi folder ini ke repo (termasuk `.github`), buka tab Actions, unduh artifact `peramban-debug`.
+- Lokal: buka di Android Studio, atau jalankan `bash gradlew assembleDebug` (JDK 17, Android SDK 36).
 
-## Keystore Behavior
-- If `KEYSTORE_BASE64` is empty in **Settings -> Secrets and variables -> Actions**, CI generates a fresh PKCS12 keystore and uploads `release.keystore` inside the workflow artifact.
-- Save that artifact's `release.keystore` as `KEYSTORE_BASE64` (`base64 -w 0 release.keystore`) so future APK updates keep the same signature.
+## Status
+- Tahap 0-2: kerangka, tema, URL bar, toolbar, WebView, start page (Favorit dan Atur Halaman Awal).
+- Pemblokir pelacak dasar dan Laporan Privasi; bisa dimatikan lewat menu AA.
+- Bar bawah berubah menjadi pill melayang saat halaman di-scroll.
+- Tombol bookmark dan tab masih nonaktif (tahap 3 dan 4).
+- Belum pernah dikompilasi dengan Android SDK. Hanya tes `AddressResolver` yang sudah dijalankan.
+
+## Catatan
+- HTTP tanpa enkripsi diizinkan agar situs lama bisa dibuka; ikon gembok hanya muncul untuk HTTPS.
+- Font Inter (OFL) dan ikon Lucide (ISC); lisensi di folder `licenses`.
