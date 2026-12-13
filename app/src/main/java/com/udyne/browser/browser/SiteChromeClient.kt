@@ -4,9 +4,11 @@ import android.Manifest
 import android.graphics.Bitmap
 import android.net.Uri
 import android.os.Message
+import android.view.View
 import android.webkit.GeolocationPermissions
 import android.webkit.PermissionRequest
 import android.webkit.WebChromeClient
+import android.webkit.WebChromeClient.CustomViewCallback
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import com.udyne.browser.R
@@ -15,15 +17,26 @@ import com.udyne.browser.site.SiteGate
 import com.udyne.browser.site.SitePermission
 import com.udyne.browser.site.SiteRules
 
-/** Izin lokasi, kamera, mikrofon, dan pop-up. */
+private const val LAYOUT_SETTLE_MS = 300L
+
+/** Izin lokasi, kamera, mikrofon, pop-up, dan video layar penuh. */
 class SiteChromeClient(
     private val web: WebController,
     private val events: BrowserEvents,
     private val gate: SiteGate,
 ) : WebChromeClient() {
 
-    override fun onProgressChanged(view: WebView, newProgress: Int) =
+    override fun onProgressChanged(view: WebView, newProgress: Int) {
         events.onProgress(newProgress)
+        if (newProgress < 100) return
+        // Halaman pendek tidak bisa di-scroll, jadi harus diberi ruang untuk bar.
+        view.postDelayed({ events.onAtEnd(!view.canScrollVertically(1)) }, LAYOUT_SETTLE_MS)
+    }
+
+    override fun onShowCustomView(video: View, callback: CustomViewCallback) =
+        web.fullscreen.enter(video, callback)
+
+    override fun onHideCustomView() = web.fullscreen.exit()
 
     override fun onReceivedTitle(view: WebView, title: String) = events.onTitle(title)
 

@@ -29,6 +29,7 @@ class WebController(
     private var holdUntil = 0L
     private var desktop = false
     private val client = PageClient(this, events, gate)
+    val fullscreen = FullscreenVideo(context)
 
     val webView = WebView(context).apply {
         if (isPrivate) {
@@ -101,12 +102,16 @@ class WebController(
     }
 
     fun setActive(active: Boolean) {
-        if (!active) gate.cancelPrompts()
+        if (!active) {
+            fullscreen.exit()
+            gate.cancelPrompts()
+        }
         gate.active = active
         if (active) webView.onResume() else webView.onPause()
     }
 
     fun destroy() {
+        fullscreen.exit()
         gate.cancelPrompts()
         if (isPrivate) webView.clearCache(true)
         (webView.parent as? ViewGroup)?.removeView(webView)
@@ -122,6 +127,7 @@ class WebController(
 
     private fun onScroll(delta: Int) {
         if (SystemClock.uptimeMillis() < holdUntil) return
+        if (!webView.canScrollVertically(1)) events.onAtEnd(true)
         if (webView.scrollY == 0) {
             events.onBarCollapsed(false)
             return
@@ -130,6 +136,9 @@ class WebController(
         scrolled = if ((delta > 0) == (scrolled > 0)) scrolled + delta else delta
         val threshold = SCROLL_THRESHOLD_DP * context.resources.displayMetrics.density
         if (scrolled > threshold) events.onBarCollapsed(true)
-        if (scrolled < -threshold) events.onBarCollapsed(false)
+        if (scrolled < -threshold) {
+            events.onBarCollapsed(false)
+            events.onAtEnd(false)
+        }
     }
 }
