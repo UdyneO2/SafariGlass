@@ -15,13 +15,15 @@ fun Modifier.dotPattern(): Modifier {
     val color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.07f)
     return drawWithCache {
         val step = 16.dp.toPx()
+        // Diambil di luar buildList: di dalamnya, size berarti jumlah isi list.
+        val canvas = size
         val dots = buildList {
             var y = step / 2
             var row = 0
-            while (y < size.height) {
+            while (y < canvas.height) {
                 // Baris berselang digeser setengah langkah agar tidak terlihat seperti kisi.
                 var x = if (row % 2 == 0) step / 2 else step
-                while (x < size.width) {
+                while (x < canvas.width) {
                     add(Offset(x, y))
                     x += step
                 }
