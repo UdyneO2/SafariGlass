@@ -51,16 +51,23 @@ fun SiteSettingsSheet(
                 style = MaterialTheme.typography.titleMedium,
                 modifier = Modifier.align(Alignment.CenterHorizontally),
             )
-            if (host != null) {
-                val labels = listOf(host, stringResource(R.string.all_sites))
-                SegmentedControl(labels, if (allSites) 1 else 0) { allSites = it == 1 }
+            var tab by rememberSaveable { mutableStateOf(0) }
+            val tabs = listOf(R.string.tab_site, R.string.dns_title, R.string.tab_data)
+            SegmentedControl(tabs.map { stringResource(it) }, tab) { tab = it }
+            when (tab) {
+                0 -> {
+                    if (host != null) {
+                        val scopes = listOf(host, stringResource(R.string.all_sites))
+                        SegmentedControl(scopes, if (allSites) 1 else 0) { allSites = it == 1 }
+                    }
+                    PermissionList(policies, target) { permission, policy ->
+                        site.set(permission, target, policy)
+                        onChanged()
+                    }
+                }
+                1 -> DnsSettings(dns, onDns)
+                else -> BrowserOptions(site, onChanged)
             }
-            PermissionList(policies, target) { permission, policy ->
-                site.set(permission, target, policy)
-                onChanged()
-            }
-            DnsSettings(dns, onDns)
-            BrowserOptions(site, onChanged)
         }
     }
 }

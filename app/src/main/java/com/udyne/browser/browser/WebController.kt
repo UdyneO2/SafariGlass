@@ -3,7 +3,6 @@ package com.udyne.browser.browser
 import android.annotation.SuppressLint
 import android.content.Context
 import android.net.Uri
-import android.os.SystemClock
 import android.view.ViewGroup
 import android.webkit.WebSettings
 import android.webkit.WebView
@@ -14,7 +13,6 @@ import com.udyne.browser.site.SitePermission
 import com.udyne.browser.site.SiteRules
 
 private const val SCROLL_THRESHOLD_DP = 48
-private const val RESIZE_HOLD_MS = 400L
 
 /** Pemilik WebView: konfigurasi aman, navigasi, dan penyimpanan riwayat saat rotasi. */
 @SuppressLint("SetJavaScriptEnabled")
@@ -26,7 +24,6 @@ class WebController(
 ) {
     private val gate = TabGate(siteGate, isPrivate)
     private var scrolled = 0
-    private var holdUntil = 0L
     private var desktop = false
     private val client = PageClient(this, events, gate)
     val fullscreen = FullscreenVideo(context)
@@ -95,12 +92,6 @@ class WebController(
         reload()
     }
 
-    /** Abaikan scroll akibat perubahan ukuran WebView agar bar tidak bolak-balik. */
-    fun holdScroll() {
-        scrolled = 0
-        holdUntil = SystemClock.uptimeMillis() + RESIZE_HOLD_MS
-    }
-
     fun setActive(active: Boolean) {
         if (!active) {
             fullscreen.exit()
@@ -126,19 +117,19 @@ class WebController(
     }
 
     private fun onScroll(delta: Int) {
-        if (SystemClock.uptimeMillis() < holdUntil) return
-        if (!webView.canScrollVertically(1)) events.onAtEnd(true)
         if (webView.scrollY == 0) {
             events.onBarCollapsed(false)
+            return
+        }
+        // Di dasar halaman bar mengecil agar baris terakhir tidak tertutup.
+        if (!webView.canScrollVertically(1)) {
+            events.onBarCollapsed(true)
             return
         }
         // Akumulasi searah agar bar tidak berkedip saat scroll kecil.
         scrolled = if ((delta > 0) == (scrolled > 0)) scrolled + delta else delta
         val threshold = SCROLL_THRESHOLD_DP * context.resources.displayMetrics.density
         if (scrolled > threshold) events.onBarCollapsed(true)
-        if (scrolled < -threshold) {
-            events.onBarCollapsed(false)
-            events.onAtEnd(false)
-        }
+        if (scrolled < -threshold) events.onBarCollapsed(false)
     }
 }

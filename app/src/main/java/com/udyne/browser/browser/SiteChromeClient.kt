@@ -30,7 +30,10 @@ class SiteChromeClient(
         events.onProgress(newProgress)
         if (newProgress < 100) return
         // Halaman pendek tidak bisa di-scroll, jadi harus diberi ruang untuk bar.
-        view.postDelayed({ events.onAtEnd(!view.canScrollVertically(1)) }, LAYOUT_SETTLE_MS)
+        view.postDelayed(
+            { events.onScrollable(view.canScrollVertically(1) || view.scrollY > 0) },
+            LAYOUT_SETTLE_MS,
+        )
     }
 
     override fun onShowCustomView(video: View, callback: CustomViewCallback) =

@@ -42,7 +42,6 @@ fun TabScreen(viewModel: BrowserViewModel, site: SiteViewModel, tab: Tab, onShow
     }
     LaunchedEffect(web, zoom) { web.setTextZoom(zoom) }
     LaunchedEffect(web, desktop) { web.setDesktopMode(desktop) }
-    LaunchedEffect(web, state.barCollapsed, state.atEnd) { web.holdScroll() }
     BackHandler(enabled = editing || state.canGoBack) {
         if (editing) editing = false else web.goBack()
     }

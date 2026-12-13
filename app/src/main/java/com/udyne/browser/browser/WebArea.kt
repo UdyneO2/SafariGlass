@@ -19,12 +19,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.input.TextFieldValue
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import com.udyne.browser.ui.components.LocalBackdrop
 import com.udyne.browser.ui.components.backdropSource
 import com.udyne.browser.ui.components.rememberBackdrop
 import com.udyne.browser.ui.theme.fdp
+
+private const val PILL_SPACE = 56
 
 @Composable
 fun BrowserScreen(
@@ -38,22 +39,26 @@ fun BrowserScreen(
     var barHeight by remember { mutableIntStateOf(0) }
     val navigationInset = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
     val showsPage = !editing && state.url.isNotEmpty() && state.error == null
-    // Halaman mengalir di belakang kaca; di ujung halaman diberi ruang agar tidak tertutup.
-    val bottomSpace = when {
-        showsPage && !state.atEnd -> 0.dp
-        state.barCollapsed && !editing -> navigationInset + 56.fdp
-        else -> with(LocalDensity.current) { barHeight.toDp() }
+    // Ukuran WebView tidak berubah saat scroll; hanya halaman pendek yang diberi ruang penuh.
+    val bottomSpace = if (showsPage && state.scrollable) {
+        navigationInset + PILL_SPACE.fdp
+    } else {
+        with(LocalDensity.current) { barHeight.toDp() }
     }
     val backdrop = rememberBackdrop()
-    Box(Modifier.fillMaxSize()) {
-        val background = MaterialTheme.colorScheme.background
-        Box(Modifier.fillMaxSize().backdropSource(backdrop).background(background)) {
-            Box(Modifier.fillMaxSize().statusBarsPadding().padding(bottom = bottomSpace)) {
-                AndroidView(factory = { web.detachedView() }, modifier = Modifier.fillMaxSize())
-                PageOverlay(state, editing, { web.load(state.url) }, actions.open)
+    val background = MaterialTheme.colorScheme.background
+    Box(Modifier.fillMaxSize().background(background)) {
+        val page = Modifier.fillMaxSize().statusBarsPadding().padding(bottom = bottomSpace)
+        Box(page) {
+            AndroidView(factory = { web.detachedView() }, modifier = Modifier.fillMaxSize())
+        }
+        // Hanya konten Compose yang direkam untuk kaca; merekam WebView membuatnya berkedip.
+        if (!showsPage) {
+            Box(Modifier.fillMaxSize().backdropSource(backdrop).background(background)) {
+                Box(page) { PageOverlay(state, editing, { web.load(state.url) }, actions.open) }
             }
         }
-        CompositionLocalProvider(LocalBackdrop provides backdrop) {
+        CompositionLocalProvider(LocalBackdrop provides backdrop.takeUnless { showsPage }) {
             BottomBar(
                 state, editing, draft, menu, actions,
                 onExpandedHeight = { barHeight = it },

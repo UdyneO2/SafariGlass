@@ -68,4 +68,6 @@
     <string name="dns_use">Pakai</string>
     <string name="dns_unsupported">WebView di HP ini tidak mendukung pengalih DNS.</string>
     <string name="favorites_empty">Belum ada favorit. Tambahkan lewat menu AA.</string>
+    <string name="tab_site">Situs</string>
+    <string name="tab_data">Data</string>
 </resources>

@@ -11,7 +11,7 @@ data class BrowserState(
     val canGoForward: Boolean = false,
     val error: String? = null,
     val barCollapsed: Boolean = false,
-    val atEnd: Boolean = false,
+    val scrollable: Boolean = true,
 ) {
     val isLoading: Boolean get() = progress < 100
     val isSecure: Boolean get() = url.startsWith("https://") && error == null
@@ -26,7 +26,7 @@ interface BrowserEvents {
     fun onHistory(url: String, canGoBack: Boolean, canGoForward: Boolean)
     fun onError(url: String, message: String)
     fun onBarCollapsed(collapsed: Boolean)
-    fun onAtEnd(atEnd: Boolean)
+    fun onScrollable(scrollable: Boolean)
     fun isBlockingEnabled(): Boolean
     fun onTrackerBlocked()
     fun openInNewTab(url: String)

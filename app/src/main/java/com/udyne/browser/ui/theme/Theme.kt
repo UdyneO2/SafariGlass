@@ -2,6 +2,7 @@ package com.udyne.browser.ui.theme
 
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.ColorScheme
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
@@ -132,10 +133,12 @@ fun PerambanTheme(
 ) {
     val width = LocalConfiguration.current.smallestScreenWidthDp
     val scale = (width / BASE_WIDTH).coerceIn(0.85f, 1.15f)
+    val colors = scheme(dark)
     CompositionLocalProvider(
+        LocalContentColor provides colors.onBackground,
         LocalScale provides scale,
         LocalBarColors provides if (dark) DarkBar else LightBar,
     ) {
-        MaterialTheme(colorScheme = scheme(dark), typography = typography(scale), content = content)
+        MaterialTheme(colorScheme = colors, typography = typography(scale), content = content)
     }
 }

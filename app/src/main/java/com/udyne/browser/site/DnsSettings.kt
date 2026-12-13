@@ -29,12 +29,6 @@ import com.udyne.browser.ui.theme.fdp
 @Composable
 fun DnsSettings(selected: DnsChoice, onSelect: (DnsChoice) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(6.fdp)) {
-        Text(
-            stringResource(R.string.dns_title),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(start = 16.fdp),
-        )
         GroupedCard {
             if (!DnsSwitcher.supported) {
                 Text(stringResource(R.string.dns_unsupported), Modifier.padding(16.fdp))

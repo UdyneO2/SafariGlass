@@ -15,7 +15,7 @@ Browser Android (Jetpack Compose + WebView) dengan UI bergaya Safari. Rencana le
 - DNS over HTTPS (menu AA, Pengaturan) lewat proxy lokal di dalam aplikasi.
 - Favorit bisa ditambah, diedit, digeser, dihapus; ikon diambil dari situsnya.
 - Tombol buku membuka daftar favorit. Kontrol, dialog, dan warna mengikuti gaya iOS.
-- Bar bawah berbahan "liquid glass": buram dan jenuh (Android 12+), pembiasan tepi (Android 13+), warna solid di bawahnya.
+- Bar bawah berbahan "liquid glass": buram dan bias tepi di atas halaman awal (Android 12+/13+); di atas halaman web warna buram tanpa blur agar WebView tidak berkedip.
 - Video halaman bisa layar penuh (lanskap, bar sistem disembunyikan, tombol kembali untuk keluar).
 - Belum pernah dikompilasi dengan Android SDK. Hanya tes `AddressResolver` yang sudah dijalankan.
 

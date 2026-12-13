@@ -24,7 +24,7 @@ class Tab(
 
     override fun onPageStarted(url: String) {
         icon.value = null
-        state.update { it.copy(url = url, title = "", error = null, barCollapsed = false, atEnd = false) }
+        state.update { it.copy(url = url, title = "", error = null, barCollapsed = false, scrollable = true) }
         owner.onTabChanged()
     }
 
@@ -44,7 +44,8 @@ class Tab(
     override fun onError(url: String, message: String) =
         state.update { it.copy(url = url, error = message, progress = 100) }
 
-    override fun onAtEnd(atEnd: Boolean) = state.update { it.copy(atEnd = atEnd) }
+    override fun onScrollable(scrollable: Boolean) =
+        state.update { it.copy(scrollable = scrollable) }
 
     override fun onBarCollapsed(collapsed: Boolean) =
         state.update { it.copy(barCollapsed = collapsed) }

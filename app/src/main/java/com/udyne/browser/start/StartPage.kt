@@ -21,6 +21,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.udyne.browser.R
+import com.udyne.browser.ui.components.dotPattern
 import com.udyne.browser.tabs.PrivateProfile
 import com.udyne.browser.ui.theme.barColors
 import com.udyne.browser.ui.theme.fdp
@@ -37,6 +38,7 @@ fun StartPage(
         modifier = Modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
+            .dotPattern()
             .verticalScroll(rememberScrollState()),
     ) {
         Column(

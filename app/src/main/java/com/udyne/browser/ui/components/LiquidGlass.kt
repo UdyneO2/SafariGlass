@@ -50,14 +50,15 @@ fun Modifier.backdropSource(backdrop: Backdrop): Modifier = this
 
 /**
  * Bahan "liquid glass": konten di belakang diburamkan, warnanya diperkuat,
- * dan (Android 13+) dibiaskan di tepi. Di bawah Android 12 hanya warna solid.
+ * dan (Android 13+) dibiaskan di tepi. Tanpa [LocalBackdrop] (di atas halaman web) atau
+ * di bawah Android 12, permukaan hanya berwarna buram.
  * Panggil setelah clip agar mengikuti bentuk permukaan.
  */
 @Composable
 fun Modifier.liquidGlass(tint: Color): Modifier {
     val backdrop = LocalBackdrop.current
     if (backdrop == null || Build.VERSION.SDK_INT < Build.VERSION_CODES.S) {
-        return drawWithCache { onDrawBehind { drawRect(tint.copy(alpha = 0.96f)) } }
+        return drawWithCache { onDrawBehind { drawRect(tint.copy(alpha = 0.92f)) } }
     }
     val glass = rememberGraphicsLayer()
     var position by remember { mutableStateOf(Offset.Zero) }
