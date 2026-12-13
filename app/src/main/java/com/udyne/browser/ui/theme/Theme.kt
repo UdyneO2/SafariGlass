@@ -91,8 +91,10 @@ private fun typography(scale: Float): Typography {
 }
 
 @Composable
-fun PerambanTheme(content: @Composable () -> Unit) {
-    val dark = isSystemInDarkTheme()
+fun PerambanTheme(
+    dark: Boolean = isSystemInDarkTheme(),
+    content: @Composable () -> Unit,
+) {
     val width = LocalConfiguration.current.smallestScreenWidthDp
     val scale = (width / BASE_WIDTH).coerceIn(0.85f, 1.15f)
     val scheme = if (dark) {

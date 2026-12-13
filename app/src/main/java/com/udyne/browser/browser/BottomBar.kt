@@ -13,11 +13,19 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.TextFieldValue
 
-class BrowserActions(
-    val startEdit: () -> Unit,
-    val draftChange: (TextFieldValue) -> Unit,
-    val submit: () -> Unit,
-    val cancel: () -> Unit,
+/** Isi menu "AA". */
+data class MenuInfo(
+    val hasPage: Boolean,
+    val textZoom: Int,
+    val desktop: Boolean,
+    val blocking: Boolean,
+)
+
+data class BrowserActions(
+    val startEdit: () -> Unit = { },
+    val draftChange: (TextFieldValue) -> Unit = { _ -> },
+    val submit: () -> Unit = { },
+    val cancel: () -> Unit = { },
     val reload: () -> Unit,
     val back: () -> Unit,
     val forward: () -> Unit,
@@ -26,6 +34,11 @@ class BrowserActions(
     val toggleBlocking: () -> Unit,
     val expand: () -> Unit,
     val open: (String) -> Unit,
+    val openSettings: () -> Unit = { },
+    val showTabs: () -> Unit = { },
+    val collapse: () -> Unit,
+    val addFavorite: () -> Unit = { },
+    val toggleDesktop: () -> Unit,
 )
 
 /** Kolom alamat berubah bentuk menjadi pill melayang saat halaman di-scroll. */
@@ -35,6 +48,7 @@ fun BottomBar(
     state: BrowserState,
     editing: Boolean,
     draft: TextFieldValue,
+    menu: MenuInfo,
     actions: BrowserActions,
     onExpandedHeight: (Int) -> Unit,
     modifier: Modifier = Modifier,
@@ -56,7 +70,7 @@ fun BottomBar(
             if (collapsed) {
                 FloatingPill(state, actions.expand, morph)
             } else {
-                ExpandedBar(state, editing, draft, actions, onExpandedHeight, morph)
+                ExpandedBar(state, editing, draft, menu, actions, onExpandedHeight, morph)
             }
         }
     }

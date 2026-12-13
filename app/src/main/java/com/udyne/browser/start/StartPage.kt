@@ -21,14 +21,16 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.udyne.browser.R
+import com.udyne.browser.tabs.PrivateProfile
 import com.udyne.browser.ui.theme.barColors
 import com.udyne.browser.ui.theme.fdp
 
 @Composable
-fun StartPage(onOpen: (String) -> Unit, viewModel: StartPageViewModel = viewModel()) {
-    val showFavorites by viewModel.favoritesVisible.collectAsStateWithLifecycle()
-    val showPrivacy by viewModel.privacyVisible.collectAsStateWithLifecycle()
-    val blocked by viewModel.totalBlocked.collectAsStateWithLifecycle()
+fun StartPage(
+    isPrivate: Boolean,
+    onOpen: (String) -> Unit,
+    viewModel: StartPageViewModel = viewModel(),
+) {
     var customizing by rememberSaveable { mutableStateOf(false) }
     Box(
         contentAlignment = Alignment.TopCenter,
@@ -45,20 +47,65 @@ fun StartPage(onOpen: (String) -> Unit, viewModel: StartPageViewModel = viewMode
                 .fillMaxWidth()
                 .padding(horizontal = 16.fdp, vertical = 48.fdp),
         ) {
-            if (showFavorites) Favorites(onOpen)
-            if (showPrivacy) PrivacyReport(blocked)
-            if (!showFavorites && !showPrivacy) {
-                Text(stringResource(R.string.start_empty), textAlign = TextAlign.Center)
-            }
+            if (isPrivate) PrivateNotice()
+            Sections(isPrivate, onOpen, viewModel)
             EditButton { customizing = true }
         }
     }
-    if (customizing) {
-        CustomizeSheet(
-            favorites = SectionToggle(showFavorites, viewModel::setFavoritesVisible),
-            privacy = SectionToggle(showPrivacy, viewModel::setPrivacyVisible),
-            onClose = { customizing = false },
-        )
+    if (customizing) StartPageCustomizer(viewModel) { customizing = false }
+}
+
+@Composable
+private fun Sections(isPrivate: Boolean, onOpen: (String) -> Unit, viewModel: StartPageViewModel) {
+    val showFavorites by viewModel.favoritesVisible.collectAsStateWithLifecycle()
+    val showPrivacy by viewModel.privacyVisible.collectAsStateWithLifecycle()
+    val blocked by viewModel.totalBlocked.collectAsStateWithLifecycle()
+    if (showFavorites) Favorites(isPrivate, onOpen, viewModel)
+    if (showPrivacy && !isPrivate) PrivacyReport(blocked)
+    if (!showFavorites && !showPrivacy) {
+        Text(stringResource(R.string.start_empty), textAlign = TextAlign.Center)
+    }
+}
+
+@Composable
+private fun StartPageCustomizer(viewModel: StartPageViewModel, onClose: () -> Unit) {
+    val showFavorites by viewModel.favoritesVisible.collectAsStateWithLifecycle()
+    val showPrivacy by viewModel.privacyVisible.collectAsStateWithLifecycle()
+    CustomizeSheet(
+        favorites = SectionToggle(showFavorites, viewModel::setFavoritesVisible),
+        privacy = SectionToggle(showPrivacy, viewModel::setPrivacyVisible),
+        onClose = onClose,
+    )
+}
+
+/** Frame 1:6484: kotak penjelasan mode private. */
+@Composable
+private fun PrivateNotice() {
+    Surface(
+        shape = RoundedCornerShape(10.fdp),
+        color = barColors.pill,
+        contentColor = Color.White,
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(8.fdp),
+            modifier = Modifier.padding(horizontal = 16.fdp, vertical = 24.fdp),
+        ) {
+            Text(
+                stringResource(R.string.private_title),
+                style = MaterialTheme.typography.headlineMedium,
+            )
+            Text(
+                text = stringResource(
+                    if (PrivateProfile.supported) R.string.private_body
+                    else R.string.private_body_shared,
+                ),
+                style = MaterialTheme.typography.bodyMedium,
+                color = Color.White.copy(alpha = 0.6f),
+                textAlign = TextAlign.Center,
+            )
+        }
     }
 }
 

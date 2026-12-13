@@ -20,6 +20,8 @@ object AddressResolver {
         }
     }
 
+    fun isSearch(url: String): Boolean = url.startsWith(SEARCH_URL)
+
     fun displayHost(url: String): String =
         runCatching { URI(url).host }.getOrNull()?.removePrefix("www.") ?: url
 }

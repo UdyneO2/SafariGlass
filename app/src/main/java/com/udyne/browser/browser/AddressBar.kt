@@ -32,6 +32,7 @@ fun AddressBar(
     state: BrowserState,
     editing: Boolean,
     draft: TextFieldValue,
+    menu: MenuInfo,
     actions: BrowserActions,
     fieldModifier: Modifier,
 ) {
@@ -50,7 +51,7 @@ fun AddressBar(
             if (editing) {
                 AddressInput(draft, actions.draftChange, actions.submit)
             } else {
-                AddressDisplay(state, actions)
+                AddressDisplay(state, menu, actions)
             }
         }
         if (editing) {
@@ -60,12 +61,12 @@ fun AddressBar(
 }
 
 @Composable
-private fun AddressDisplay(state: BrowserState, actions: BrowserActions) {
+private fun AddressDisplay(state: BrowserState, menu: MenuInfo, actions: BrowserActions) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier.padding(start = 8.fdp, end = 6.fdp),
     ) {
-        PageMenu(state.blockTrackers, actions.zoom, actions.toggleBlocking)
+        PageMenu(menu, actions)
         Row(
             horizontalArrangement = Arrangement.Center,
             verticalAlignment = Alignment.CenterVertically,

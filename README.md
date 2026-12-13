@@ -9,8 +9,12 @@ Browser Android (Jetpack Compose + WebView) dengan UI bergaya Safari. Rencana le
 ## Status
 - Tahap 0-2: kerangka, tema, URL bar, toolbar, WebView, start page (Favorit dan Atur Halaman Awal).
 - Pemblokir pelacak dasar dan Laporan Privasi; bisa dimatikan lewat menu AA.
+- Pengaturan situs (menu AA): JavaScript, pop-up, pindah situs, aplikasi lain, lokasi, kamera, mikrofon, unduhan; mode desktop; hapus data.
 - Bar bawah berubah menjadi pill melayang saat halaman di-scroll.
-- Tombol bookmark dan tab masih nonaktif (tahap 3 dan 4).
+- Multi-tab, tab private, pratinjau tab; tab biasa dipulihkan saat dibuka lagi.
+- DNS over HTTPS (menu AA, Pengaturan) lewat proxy lokal di dalam aplikasi.
+- Favorit bisa ditambah, diedit, digeser, dihapus; ikon diambil dari situsnya.
+- Tombol bookmark masih nonaktif (tahap 4).
 - Belum pernah dikompilasi dengan Android SDK. Hanya tes `AddressResolver` yang sudah dijalankan.
 
 ## Catatan

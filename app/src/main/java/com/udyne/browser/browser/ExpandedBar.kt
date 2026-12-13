@@ -22,6 +22,7 @@ fun ExpandedBar(
     state: BrowserState,
     editing: Boolean,
     draft: TextFieldValue,
+    menu: MenuInfo,
     actions: BrowserActions,
     onHeight: (Int) -> Unit,
     fieldModifier: Modifier,
@@ -40,7 +41,7 @@ fun ExpandedBar(
                 )
             }
             Spacer(Modifier.height(8.fdp))
-            AddressBar(state, editing, draft, actions, fieldModifier)
+            AddressBar(state, editing, draft, menu, actions, fieldModifier)
             if (!editing) Toolbar(state, actions)
             Spacer(Modifier.height(8.fdp))
         }
@@ -57,9 +58,9 @@ private fun Toolbar(state: BrowserState, actions: BrowserActions) {
         ToolbarButton(R.drawable.ic_back, R.string.back, state.canGoBack, actions.back)
         ToolbarButton(R.drawable.ic_forward, R.string.forward, state.canGoForward, actions.forward)
         ToolbarButton(R.drawable.ic_share, R.string.share, state.url.isNotEmpty(), actions.share)
-        // Bookmark dan tab aktif pada tahap 3 dan 4.
+        // Bookmark aktif pada tahap 4.
         ToolbarButton(R.drawable.ic_bookmarks, R.string.bookmarks, false) {}
-        ToolbarButton(R.drawable.ic_tabs, R.string.tabs, false) {}
+        ToolbarButton(R.drawable.ic_tabs, R.string.tabs, true, actions.showTabs)
     }
 }
 

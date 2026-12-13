@@ -34,5 +34,7 @@ dependencies {
     implementation(libs.lifecycle.viewmodel.compose)
     implementation(libs.lifecycle.runtime.compose)
     implementation(libs.datastore.preferences)
+    implementation(libs.webkit)
+    implementation(libs.core.ktx)
     testImplementation(libs.junit)
 }

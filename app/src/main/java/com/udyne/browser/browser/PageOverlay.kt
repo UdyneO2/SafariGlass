@@ -25,7 +25,7 @@ fun PageOverlay(
     onOpen: (String) -> Unit,
 ) {
     when {
-        editing || state.url.isEmpty() -> StartPage(onOpen)
+        editing || state.url.isEmpty() -> StartPage(state.isPrivate, onOpen)
         state.error != null -> ErrorPage(state.error, onRetry)
     }
 }
