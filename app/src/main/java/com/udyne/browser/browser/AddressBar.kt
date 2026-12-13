@@ -74,9 +74,9 @@ private fun AddressDisplay(state: BrowserState, menu: MenuInfo, actions: Browser
         ) {
             SiteLabel(state, MaterialTheme.typography.bodyLarge)
         }
-        IconButton(
+        if (state.url.isEmpty()) Spacer(Modifier.size(32.fdp))
+        else IconButton(
             onClick = actions.reload,
-            enabled = state.url.isNotEmpty(),
             modifier = Modifier.size(32.fdp),
         ) {
             Icon(

@@ -9,7 +9,7 @@ val DefaultFavorites = listOf(
     Favorite("Apple", "https://apple.com"),
     Favorite("Google", "https://google.com"),
     Favorite("Bing", "https://bing.com"),
-    Favorite("Dmazing", "https://dribbble.com/dmazing"),
+    Favorite("Wikipedia", "https://wikipedia.org"),
 )
 
 /** Satu baris per favorit: URL, tab, judul. */

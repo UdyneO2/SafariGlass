@@ -21,6 +21,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.udyne.browser.site.SiteRules
 import com.udyne.browser.site.SiteSettingsSheet
 import com.udyne.browser.site.SiteViewModel
+import com.udyne.browser.start.BookmarksSheet
 import com.udyne.browser.start.Favorite
 import com.udyne.browser.start.StartPageViewModel
 import com.udyne.browser.tabs.Tab
@@ -34,6 +35,7 @@ fun TabScreen(viewModel: BrowserViewModel, site: SiteViewModel, tab: Tab, onShow
     val blocking by viewModel.blocking.collectAsStateWithLifecycle()
     val zoom by viewModel.textZoom.collectAsStateWithLifecycle()
     var settingsOpen by rememberSaveable { mutableStateOf(false) }
+    var bookmarksOpen by rememberSaveable { mutableStateOf(false) }
     var editing by rememberSaveable(tab.id) { mutableStateOf(false) }
     var draft by rememberSaveable(tab.id, stateSaver = TextFieldValue.Saver) {
         mutableStateOf(TextFieldValue())
@@ -60,6 +62,7 @@ fun TabScreen(viewModel: BrowserViewModel, site: SiteViewModel, tab: Tab, onShow
         cancel = { editing = false },
         openSettings = { settingsOpen = true },
         showTabs = onShowTabs,
+        showBookmarks = { bookmarksOpen = true },
         addFavorite = {
             val name = state.title.ifBlank { AddressResolver.displayHost(state.url) }
             start.save(null, Favorite(name, state.url))
@@ -69,6 +72,7 @@ fun TabScreen(viewModel: BrowserViewModel, site: SiteViewModel, tab: Tab, onShow
     AppTheme(state.isPrivate) {
         key(tab.id) { BrowserScreen(state, editing, draft, menu, actions, web) }
         if (settingsOpen) Settings(viewModel, site, web, state.url) { settingsOpen = false }
+        if (bookmarksOpen) Bookmarks(start, state.isPrivate, navigate) { bookmarksOpen = false }
     }
 }
 
@@ -95,6 +99,20 @@ private fun tabActions(
     open = navigate,
     toggleDesktop = { site.setDesktopMode(!site.desktopMode.value) },
 )
+
+@Composable
+private fun Bookmarks(
+    start: StartPageViewModel,
+    isPrivate: Boolean,
+    navigate: (String) -> Unit,
+    onClose: () -> Unit,
+) {
+    val open: (String) -> Unit = {
+        navigate(it)
+        onClose()
+    }
+    BookmarksSheet(start, isPrivate, open, onClose)
+}
 
 @Composable
 private fun Settings(

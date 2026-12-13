@@ -1,6 +1,7 @@
 package com.udyne.browser.ui.theme
 
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
@@ -41,7 +42,7 @@ private val LightBar = BarColors(
     separator = Color(0x40111111),
     disabled = Color(0x4D3C3C43),
     card = Color(0xFFFFFFFF),
-    grouped = Color(0xFFE8E8E8),
+    grouped = Color(0xFFF2F2F7),
     pill = Color(0xFF343436),
 )
 
@@ -80,13 +81,47 @@ private fun typography(scale: Float): Typography {
         lineHeight = (size * scale * 1.3f).sp,
     )
     return Typography(
-        headlineMedium = style(28, FontWeight.SemiBold),
+        displayLarge = style(34, FontWeight.Bold),
+        displayMedium = style(34, FontWeight.Bold),
+        displaySmall = style(28, FontWeight.Bold),
+        headlineLarge = style(28, FontWeight.Bold),
+        headlineMedium = style(24, FontWeight.SemiBold),
+        headlineSmall = style(22, FontWeight.SemiBold),
         titleLarge = style(22, FontWeight.Bold),
-        titleMedium = style(18, FontWeight.SemiBold),
-        labelSmall = style(12, FontWeight.SemiBold),
+        titleMedium = style(17, FontWeight.SemiBold),
+        titleSmall = style(15, FontWeight.SemiBold),
         bodyLarge = style(16),
         bodyMedium = style(14),
+        bodySmall = style(13),
         labelLarge = style(16, FontWeight.Medium),
+        labelMedium = style(13, FontWeight.Medium),
+        labelSmall = style(12, FontWeight.SemiBold),
+    )
+}
+
+/** Warna sistem iOS. Semua wadah diisi agar tidak ada sisa warna bawaan Material. */
+private fun scheme(dark: Boolean): ColorScheme {
+    val blue = Color(if (dark) 0xFF0A84FF else 0xFF007AFF)
+    val page = Color(if (dark) 0xFF1C1C1E else 0xFFFFFFFF)
+    val card = Color(if (dark) 0xFF2C2C2E else 0xFFFFFFFF)
+    val fill = Color(if (dark) 0xFF3A3A3C else 0xFFE9E9EB)
+    val label = Color(if (dark) 0xFFFFFFFF else 0xFF000000)
+    val secondary = Color(if (dark) 0xFF98989F else 0xFF6C6C70)
+    val red = Color(if (dark) 0xFFFF453A else 0xFFFF3B30)
+    val base = if (dark) darkColorScheme() else lightColorScheme()
+    return base.copy(
+        primary = blue, onPrimary = Color.White,
+        primaryContainer = fill, onPrimaryContainer = label,
+        secondary = blue, secondaryContainer = fill, onSecondaryContainer = label,
+        tertiary = blue,
+        background = page, onBackground = label,
+        surface = page, onSurface = label,
+        surfaceVariant = fill, onSurfaceVariant = secondary,
+        surfaceTint = Color.Transparent,
+        surfaceContainerLowest = card, surfaceContainerLow = card, surfaceContainer = card,
+        surfaceContainerHigh = card, surfaceContainerHighest = fill,
+        outline = secondary, outlineVariant = fill,
+        error = red,
     )
 }
 
@@ -97,19 +132,10 @@ fun PerambanTheme(
 ) {
     val width = LocalConfiguration.current.smallestScreenWidthDp
     val scale = (width / BASE_WIDTH).coerceIn(0.85f, 1.15f)
-    val scheme = if (dark) {
-        darkColorScheme(
-            primary = Color(0xFF0A84FF),
-            background = Color(0xFF1C1C1E),
-            surface = Color(0xFF1C1C1E),
-        )
-    } else {
-        lightColorScheme(primary = Color(0xFF007AFF), background = Color.White, surface = Color.White)
-    }
     CompositionLocalProvider(
         LocalScale provides scale,
         LocalBarColors provides if (dark) DarkBar else LightBar,
     ) {
-        MaterialTheme(colorScheme = scheme, typography = typography(scale), content = content)
+        MaterialTheme(colorScheme = scheme(dark), typography = typography(scale), content = content)
     }
 }

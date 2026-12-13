@@ -6,8 +6,6 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -17,6 +15,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import com.udyne.browser.R
+import com.udyne.browser.ui.components.IosField
 import com.udyne.browser.ui.theme.fdp
 
 class SwitcherActions(
@@ -48,12 +47,11 @@ fun TabSwitcher(
             .background(MaterialTheme.colorScheme.background)
             .statusBarsPadding(),
     ) {
-        OutlinedTextField(
+        IosField(
             value = query,
             onValueChange = { query = it },
-            placeholder = { Text(stringResource(R.string.search_tabs)) },
-            singleLine = true,
-            modifier = Modifier.fillMaxWidth().padding(16.fdp),
+            placeholder = stringResource(R.string.search_tabs),
+            modifier = Modifier.padding(horizontal = 16.fdp, vertical = 12.fdp),
         )
         LazyVerticalGrid(
             columns = GridCells.Adaptive(150.fdp),

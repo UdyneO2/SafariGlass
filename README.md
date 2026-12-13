@@ -14,7 +14,7 @@ Browser Android (Jetpack Compose + WebView) dengan UI bergaya Safari. Rencana le
 - Multi-tab, tab private, pratinjau tab; tab biasa dipulihkan saat dibuka lagi.
 - DNS over HTTPS (menu AA, Pengaturan) lewat proxy lokal di dalam aplikasi.
 - Favorit bisa ditambah, diedit, digeser, dihapus; ikon diambil dari situsnya.
-- Tombol bookmark masih nonaktif (tahap 4).
+- Tombol buku membuka daftar favorit. Kontrol, dialog, dan warna mengikuti gaya iOS.
 - Belum pernah dikompilasi dengan Android SDK. Hanya tes `AddressResolver` yang sudah dijalankan.
 
 ## Catatan

@@ -4,10 +4,8 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Checkbox
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -18,10 +16,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.udyne.browser.R
-import com.udyne.browser.ui.theme.fdp
+import com.udyne.browser.ui.components.DialogButton
+import com.udyne.browser.ui.components.IosDialog
+import com.udyne.browser.ui.components.IosSwitch
 
 /** Dialog izin situs dan permintaan izin Android. */
 @Composable
@@ -40,30 +41,29 @@ fun SitePrompts(site: SiteViewModel) {
 private fun PermissionDialog(prompt: SitePrompt, onAnswer: (Boolean, Boolean) -> Unit) {
     var keep by remember(prompt) { mutableStateOf(false) }
     val names = prompt.permissions.map { stringResource(it.label) }.joinToString()
-    AlertDialog(
-        onDismissRequest = { onAnswer(false, false) },
-        title = { Text(stringResource(R.string.prompt_title, prompt.host, names)) },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(12.fdp)) {
-                Text(prompt.detail, maxLines = 3, overflow = TextOverflow.Ellipsis)
-                if (prompt.canRemember) Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier.toggleable(keep, role = Role.Checkbox) { keep = it },
-                ) {
-                    Checkbox(checked = keep, onCheckedChange = null)
-                    Text(stringResource(R.string.remember_site), Modifier.padding(start = 8.fdp))
-                }
+    IosDialog(
+        title = stringResource(R.string.prompt_title, prompt.host, names),
+        cancel = DialogButton(stringResource(R.string.block)) { onAnswer(false, keep) },
+        confirm = DialogButton(stringResource(R.string.allow)) { onAnswer(true, keep) },
+        onDismiss = { onAnswer(false, false) },
+    ) {
+        Text(
+            prompt.detail,
+            style = MaterialTheme.typography.bodyMedium,
+            textAlign = TextAlign.Center,
+            maxLines = 3,
+            overflow = TextOverflow.Ellipsis,
+        )
+        if (prompt.canRemember) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .toggleable(keep, role = Role.Switch) { keep = it },
+            ) {
+                Text(stringResource(R.string.remember_site), Modifier.weight(1f))
+                IosSwitch(keep)
             }
-        },
-        confirmButton = {
-            TextButton(onClick = { onAnswer(true, keep) }) {
-                Text(stringResource(R.string.allow))
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = { onAnswer(false, keep) }) {
-                Text(stringResource(R.string.block))
-            }
-        },
-    )
+        }
+    }
 }

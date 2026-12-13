@@ -58,8 +58,7 @@ private fun Toolbar(state: BrowserState, actions: BrowserActions) {
         ToolbarButton(R.drawable.ic_back, R.string.back, state.canGoBack, actions.back)
         ToolbarButton(R.drawable.ic_forward, R.string.forward, state.canGoForward, actions.forward)
         ToolbarButton(R.drawable.ic_share, R.string.share, state.url.isNotEmpty(), actions.share)
-        // Bookmark aktif pada tahap 4.
-        ToolbarButton(R.drawable.ic_bookmarks, R.string.bookmarks, false) {}
+        ToolbarButton(R.drawable.ic_bookmarks, R.string.bookmarks, true, actions.showBookmarks)
         ToolbarButton(R.drawable.ic_tabs, R.string.tabs, true, actions.showTabs)
     }
 }

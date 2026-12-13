@@ -17,14 +17,10 @@
     <string name="edit">Edit</string>
     <string name="customize_title">Atur Halaman Awal</string>
     <string name="close">Tutup</string>
-    <string name="frequently_visited">Sering Dikunjungi</string>
     <string name="privacy_report">Laporan Privasi</string>
-    <string name="reading_list">Daftar Bacaan</string>
-    <string name="recently_closed">Tab yang Baru Ditutup</string>
-    <string name="coming_later">Belum tersedia</string>
     <string name="load_failed">Halaman tidak bisa dibuka</string>
     <string name="retry">Coba lagi</string>
-    <string name="privacy_summary">Permintaan pelacak yang sudah diblokir: %1$d. Daftar pemblokiran masih dasar.</string>
+    <string name="privacy_summary">%1$d permintaan pelacak diblokir.</string>
     <string name="all_sites">Semua situs</string>
     <string name="default_choice">Bawaan</string>
     <string name="ask">Tanya</string>
@@ -69,6 +65,7 @@
     <string name="private_body_shared">Halaman di tab private tidak dipulihkan, tetapi WebView di HP ini tidak bisa memisahkan cookie. Perbarui Android System WebView untuk pemisahan penuh.</string>
     <string name="dns_title">DNS</string>
     <string name="dns_custom">URL DNS over HTTPS</string>
-    <string name="dns_use">Pakai DNS kustom</string>
+    <string name="dns_use">Pakai</string>
     <string name="dns_unsupported">WebView di HP ini tidak mendukung pengalih DNS.</string>
+    <string name="favorites_empty">Belum ada favorit. Tambahkan lewat menu AA.</string>
 </resources>
