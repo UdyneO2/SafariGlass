@@ -84,6 +84,12 @@ private fun download(server: FakeServer, parts: Int): Pair<ByteArray, List<Part>
 
 class DownloadTest {
     @Test
+    fun folderLabelShowsPathWithoutVolume(): Unit {
+        assertEquals("Download/Film", folderLabel("primary:Download/Film"))
+        assertEquals("1A2B-3C4D", folderLabel("1A2B-3C4D:"))
+    }
+
+    @Test
     fun activeLimitIsClamped(): Unit {
         assertEquals(1, clampActive(0))
         assertEquals(5, clampActive(9))

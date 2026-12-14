@@ -56,7 +56,7 @@ fun PageMenu(info: MenuInfo, actions: BrowserActions) {
 private fun MenuRows(info: MenuInfo, actions: BrowserActions, choose: (() -> Unit) -> Unit) {
     if (info.hasPage) {
         MenuRow(R.string.add_favorite, R.drawable.ic_star) { choose(actions.addFavorite) }
-        MenuRow(R.string.hide_bar, R.drawable.ic_hide_bar) { choose(actions.collapse) }
+        MenuRow(R.string.fullscreen, R.drawable.ic_hide_bar) { choose(actions.collapse) }
     }
     MenuRow(R.string.downloads, R.drawable.ic_download) { choose(actions.openDownloads) }
     if (info.hasPage) {

@@ -43,6 +43,7 @@ fun Settings(
     val dns by viewModel.dns.collectAsStateWithLifecycle()
     val blocking by viewModel.blocking.collectAsStateWithLifecycle()
     val allowHttp by viewModel.allowHttp.collectAsStateWithLifecycle()
+    val prefs by viewModel.browsingPrefs.collectAsStateWithLifecycle()
     val reload = { viewModel.web(tab, context, site).reload() }
     val host = Uri.parse(state.url).host?.let(SiteRules::hostKey)
     val general = GeneralActions(
@@ -51,6 +52,7 @@ fun Settings(
             viewModel.toggleBlocking()
             reload()
         },
+        browsing = viewModel::setBrowsing,
         history = { onOverlay(Overlay.HISTORY) },
         siteChanged = reload,
         dataCleared = {
@@ -61,9 +63,11 @@ fun Settings(
     AppTheme(state.isPrivate) {
         SettingsScreen(selected, onTab, onClose = { onOverlay(Overlay.NONE) }) { page ->
             when (page) {
-                TAB_GENERAL -> GeneralTab(site, host, dns, blocking, general)
+                TAB_GENERAL -> GeneralTab(site, host, dns, blocking, prefs, general)
                 TAB_DISPLAY -> DisplayTab()
-                TAB_ADVANCED -> AdvancedTab(allowHttp) { viewModel.setAllowHttp(!allowHttp) }
+                TAB_ADVANCED -> AdvancedTab(allowHttp, prefs, viewModel::setBrowsing) {
+                    viewModel.setAllowHttp(!allowHttp)
+                }
                 else -> AboutTab()
             }
         }

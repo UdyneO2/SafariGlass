@@ -46,7 +46,6 @@
     <string name="bad_certificate">Sertifikat situs tidak valid</string>
     <string name="settings">Pengaturan</string>
     <string name="add_favorite">Tambah ke Bookmark</string>
-    <string name="hide_bar">Sembunyikan bilah</string>
     <string name="tracker_blocker">Blokir iklan &amp; pelacak</string>
     <string name="move_left">Geser ke kiri</string>
     <string name="move_right">Geser ke kanan</string>
@@ -118,4 +117,17 @@
     <string name="landscape">Lanskap</string>
     <string name="allow_http">Izinkan HTTP</string>
     <string name="allow_http_risk">Halaman HTTP tidak terenkripsi. Orang di jaringan yang sama bisa membaca atau mengubah isinya.</string>
+    <string name="download_folder">Lokasi unduhan</string>
+    <string name="default_folder">Folder Download (bawaan)</string>
+    <string name="fullscreen">Layar penuh</string>
+    <string name="fullscreen_hint">Ketuk pill atau tekan kembali untuk keluar</string>
+    <string name="back_again">Tekan sekali lagi untuk keluar</string>
+    <string name="section_privacy">Privasi</string>
+    <string name="do_not_track">Jangan lacak</string>
+    <string name="block_webrtc">Blokir WebRTC</string>
+    <string name="privacy_note">Jangan lacak hanya permintaan; situs boleh mengabaikannya. Blokir WebRTC mematikan panggilan video di web.</string>
+    <string name="privacy_unsupported">WebView di HP ini tidak mendukung pemblokiran WebRTC. Perbarui Android System WebView.</string>
+    <string name="search_engine">Mesin pencari</string>
+    <string name="user_agent">User agent</string>
+    <string name="custom">Kustom</string>
 </resources>

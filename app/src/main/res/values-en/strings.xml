@@ -47,7 +47,6 @@
     <string name="bad_certificate">The site\'s certificate is not valid</string>
     <string name="settings">Settings</string>
     <string name="add_favorite">Add to Bookmarks</string>
-    <string name="hide_bar">Hide toolbar</string>
     <string name="tracker_blocker">Block ads &amp; trackers</string>
     <string name="move_left">Move left</string>
     <string name="move_right">Move right</string>
@@ -119,4 +118,17 @@
     <string name="landscape">Landscape</string>
     <string name="allow_http">Allow HTTP</string>
     <string name="allow_http_risk">HTTP pages are not encrypted. People on the same network can read or change them.</string>
+    <string name="download_folder">Download location</string>
+    <string name="default_folder">Download folder (default)</string>
+    <string name="fullscreen">Full screen</string>
+    <string name="fullscreen_hint">Tap the pill or press back to exit</string>
+    <string name="back_again">Press back again to exit</string>
+    <string name="section_privacy">Privacy</string>
+    <string name="do_not_track">Do Not Track</string>
+    <string name="block_webrtc">Block WebRTC</string>
+    <string name="privacy_note">Do Not Track is only a request; sites may ignore it. Blocking WebRTC breaks video calls on the web.</string>
+    <string name="privacy_unsupported">The WebView on this phone cannot block WebRTC. Update Android System WebView.</string>
+    <string name="search_engine">Search engine</string>
+    <string name="user_agent">User agent</string>
+    <string name="custom">Custom</string>
 </resources>

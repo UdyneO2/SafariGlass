@@ -9,7 +9,11 @@ import android.view.View
 import android.view.ViewGroup
 import android.webkit.WebSettings
 import android.webkit.WebView
+import androidx.webkit.ScriptHandler
+import androidx.webkit.WebViewCompat
+import androidx.webkit.WebViewFeature
 import com.udyne.browser.R
+import com.udyne.browser.data.BrowsingPrefs
 import com.udyne.browser.download.Downloads
 import com.udyne.browser.site.AndroidRequest
 import com.udyne.browser.tabs.PrivateProfile
@@ -19,6 +23,8 @@ import com.udyne.browser.site.SitePermission
 import com.udyne.browser.site.SiteRules
 
 private const val SCROLL_THRESHOLD_DP = 48
+const val BLANK_PAGE = "about:blank"
+private val PRIVACY_HEADERS = mapOf("DNT" to "1", "Sec-GPC" to "1")
 
 /** Pemilik WebView: konfigurasi aman, navigasi, dan penyimpanan riwayat saat rotasi. */
 @SuppressLint("SetJavaScriptEnabled")
@@ -31,6 +37,8 @@ class WebController(
     private val gate = TabGate(siteGate, isPrivate)
     private var scrolled = 0
     private var desktop = false
+    private var applied: BrowsingPrefs? = null
+    private var script: ScriptHandler? = null
 
     /** true selama pesan HTTP menutupi halaman lain yang masih termuat. */
     var coversPage = false
@@ -67,6 +75,7 @@ class WebController(
         webView.webChromeClient = SiteChromeClient(this, events, gate)
         webView.setOnScrollChangeListener { _, _, y, _, oldY -> onScroll(y - oldY) }
         webView.setDownloadListener { url, _, disposition, mime, _ -> download(url, disposition, mime) }
+        applyBrowsing()
     }
 
     /** Terapkan setelan milik situs tujuan sebelum halamannya dimuat. */
@@ -89,7 +98,34 @@ class WebController(
     fun load(url: String) {
         if (refuseHttp(url)) return
         prepare(url)
-        webView.loadUrl(url)
+        val headers = if (events.browsing().doNotTrack) PRIVACY_HEADERS else emptyMap()
+        webView.loadUrl(url, headers)
+    }
+
+    /** Halaman awal tetap tercatat di riwayat WebView, jadi maju-mundur konsisten. */
+    fun goHome() = webView.loadUrl(BLANK_PAGE)
+
+    /** Menerapkan privasi dan user agent; memuat ulang bila berubah setelah dibuat. */
+    fun applyBrowsing() {
+        val prefs = events.browsing()
+        if (prefs == applied) return
+        val first = applied == null
+        applied = prefs
+        script?.remove()
+        script = null
+        val source = privacyScript(prefs.doNotTrack, prefs.blockWebRtc)
+        if (source.isNotEmpty() && WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) {
+            script = WebViewCompat.addDocumentStartJavaScript(webView, source, setOf("*"))
+        }
+        applyAgent()
+        if (!first) reload()
+    }
+
+    private fun applyAgent() {
+        val prefs = events.browsing()
+        val base = WebSettings.getDefaultUserAgent(context)
+        webView.settings.userAgentString =
+            userAgent(prefs.agent, prefs.customAgent, base, desktop)
     }
 
     fun goBack() = if (coversPage) uncover() else webView.goBack()
@@ -113,13 +149,7 @@ class WebController(
     fun setDesktopMode(enabled: Boolean) {
         if (enabled == desktop) return
         desktop = enabled
-        val mobile = WebSettings.getDefaultUserAgent(context)
-        webView.settings.userAgentString = if (enabled) {
-            mobile.replace(Regex("""\(Linux; Android[^)]*\)"""), "(X11; Linux x86_64)")
-                .replace(" Mobile", "")
-        } else {
-            mobile
-        }
+        applyAgent()
         reload()
     }
 

@@ -56,6 +56,10 @@ fun safeFileName(name: String): String {
     return cleaned.takeLast(120).ifEmpty { "unduhan" }
 }
 
+/** "primary:Download/Film" menjadi "Download/Film"; akar kartu SD memakai nama volumenya. */
+fun folderLabel(treeId: String): String =
+    treeId.substringAfter(':').ifEmpty { treeId.substringBefore(':') }
+
 fun formatBytes(bytes: Long): String = when {
     bytes < 0 -> "?"
     bytes < 1024 -> "$bytes B"

@@ -22,6 +22,8 @@ Browser Android (Jetpack Compose + WebView) dengan UI bergaya Safari. Rencana le
 - Halaman memenuhi layar; bar melayang di atasnya.
 - Bar bawah berbahan "liquid glass": buram dan bias tepi di atas halaman awal (Android 12+/13+); di atas halaman web warna buram tanpa blur agar WebView tidak berkedip.
 - Video halaman bisa layar penuh (lanskap, bar sistem disembunyikan, tombol kembali untuk keluar).
+- Tombol kembali: mundur, lalu halaman awal, lalu tekan dua kali untuk keluar. Menu AA punya Layar penuh.
+- Privasi (Jangan lacak, blokir WebRTC lewat skrip), pilihan mesin pencari dan user agent, serta lokasi unduhan.
 - Kode Android dan Compose belum dikompilasi dengan Android SDK. Logika murni sudah diuji di JVM.
 
 ## Catatan

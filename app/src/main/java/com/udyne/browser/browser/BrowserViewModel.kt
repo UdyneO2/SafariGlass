@@ -9,6 +9,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.udyne.browser.data.Session
 import com.udyne.browser.data.SettingsRepository
+import com.udyne.browser.data.BrowsingPrefs
 import com.udyne.browser.dns.DnsChoice
 import com.udyne.browser.dns.DnsSwitcher
 import com.udyne.browser.history.HistoryStore
@@ -37,6 +38,7 @@ class BrowserViewModel(application: Application) : AndroidViewModel(application)
     private val mutableBlocking = MutableStateFlow(true)
     private val mutableZoom = MutableStateFlow(100)
     private val mutableHttp = MutableStateFlow(false)
+    private val mutableBrowsing = MutableStateFlow(BrowsingPrefs())
     private var nextId = 1L
 
     val tabs = mutableTabs.asStateFlow()
@@ -45,6 +47,8 @@ class BrowserViewModel(application: Application) : AndroidViewModel(application)
     val blocking = mutableBlocking.asStateFlow()
     val textZoom = mutableZoom.asStateFlow()
     val allowHttp = mutableHttp.asStateFlow()
+    val browsingPrefs = mutableBrowsing.asStateFlow()
+    override val browsing: BrowsingPrefs get() = mutableBrowsing.value
     override val httpAllowed: Boolean get() = mutableHttp.value
 
     override val blockingEnabled: Boolean get() = mutableBlocking.value
@@ -63,6 +67,7 @@ class BrowserViewModel(application: Application) : AndroidViewModel(application)
             mutableDns.value = DnsChoice.of(settings.dnsKey.first())
             // Sama dengan DNS: aturan HTTP harus terbaca sebelum tab dipulihkan.
             mutableHttp.value = settings.allowHttp.first()
+            mutableBrowsing.value = settings.browsing.first()
             val session = settings.session.first()
             DnsSwitcher.apply(mutableDns.value) { restore(session) }
         }
@@ -169,6 +174,11 @@ class BrowserViewModel(application: Application) : AndroidViewModel(application)
     fun setAllowHttp(allowed: Boolean) {
         mutableHttp.value = allowed
         viewModelScope.launch { settings.setAllowHttp(allowed) }
+    }
+
+    fun setBrowsing(value: BrowsingPrefs) {
+        mutableBrowsing.value = value
+        viewModelScope.launch { settings.setBrowsing(value) }
     }
 
     fun setDns(choice: DnsChoice) {

@@ -11,8 +11,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.viewinterop.AndroidView
@@ -35,10 +33,10 @@ fun BrowserScreen(
     val backdrop = rememberBackdrop()
     val background = MaterialTheme.colorScheme.background
     Box(Modifier.fillMaxSize().background(background)) {
-        // Halaman memenuhi layar; hanya keyboard yang memperkecilnya.
-        val page = if (editing) Modifier.fillMaxSize() else Modifier.fillMaxSize().imePadding()
+        // Halaman mulai di bawah status bar; insetnya nol saat layar penuh.
+        val below = Modifier.fillMaxSize().statusBarsPadding()
+        val page = if (editing) below else below.imePadding()
         AndroidView(factory = { web.detachedView() }, modifier = page)
-        if (showsPage) StatusScrim(background)
         // Hanya konten Compose yang direkam untuk kaca; merekam WebView membuatnya berkedip.
         if (!showsPage) {
             val bottom = with(LocalDensity.current) { barHeight.toDp() }
@@ -57,12 +55,4 @@ fun BrowserScreen(
             )
         }
     }
-}
-
-/** Bayangan tipis agar jam dan ikon status tetap terbaca di atas halaman. */
-@Composable
-private fun StatusScrim(color: Color) {
-    val height = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
-    val fade = Brush.verticalGradient(listOf(color.copy(alpha = 0.85f), color.copy(alpha = 0f)))
-    Box(Modifier.fillMaxWidth().height(height).background(fade))
 }

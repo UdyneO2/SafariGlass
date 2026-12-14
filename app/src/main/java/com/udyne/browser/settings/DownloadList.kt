@@ -40,6 +40,7 @@ fun DownloadList(bottomSpace: Dp) {
         verticalArrangement = Arrangement.spacedBy(12.fdp),
         contentPadding = PaddingValues(start = 16.fdp, end = 16.fdp, bottom = bottomSpace),
     ) {
+        item { FolderRow() }
         if (visible.isEmpty()) item { Text(stringResource(R.string.downloads_empty)) }
         items(visible, key = { it.id }) { DownloadRow(it, downloads) }
     }

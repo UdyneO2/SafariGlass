@@ -1,5 +1,6 @@
 package com.udyne.browser.browser
 
+import com.udyne.browser.data.BrowsingPrefs
 import android.graphics.Bitmap
 
 data class BrowserState(
@@ -27,6 +28,7 @@ interface BrowserEvents {
     fun onBarCollapsed(collapsed: Boolean)
     fun isBlockingEnabled(): Boolean
     fun isHttpAllowed(): Boolean
+    fun browsing(): BrowsingPrefs
     fun onTrackerBlocked()
     fun openInNewTab(url: String)
 }

@@ -3,9 +3,9 @@ package com.udyne.browser.browser
 import android.content.Context
 import android.content.Intent
 import android.view.ViewGroup
-import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
@@ -17,6 +17,7 @@ import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.udyne.browser.R
 import com.udyne.browser.download.BatchDialog
 import com.udyne.browser.download.fileLinks
 import com.udyne.browser.site.SiteViewModel
@@ -36,43 +37,91 @@ fun TabScreen(
     val context = LocalContext.current
     val web = remember(tab.id, context) { viewModel.web(tab, context, site) }
     val menu = menuInfo(viewModel, site, state.url)
-    var links by remember(tab.id) { mutableStateOf<List<String>?>(null) }
-    var editing by rememberSaveable(tab.id) { mutableStateOf(false) }
-    var draft by rememberSaveable(tab.id, stateSaver = TextFieldValue.Saver) {
-        mutableStateOf(TextFieldValue())
-    }
+    val prefs by viewModel.browsingPrefs.collectAsStateWithLifecycle()
+    val ui = rememberTabUi(tab.id)
+    val immersive = ui.fullscreen && state.url.isNotEmpty()
     LaunchedEffect(web, menu.textZoom) { web.setTextZoom(menu.textZoom) }
     LaunchedEffect(web, menu.desktop) { web.setDesktopMode(menu.desktop) }
-    BackHandler(editing || state.canGoBack || web.coversPage) { if (editing) editing = false else web.goBack() }
+    LaunchedEffect(web, prefs) { web.applyBrowsing() }
+    ImmersiveBars(immersive)
+    BrowserBack(web, state, ui.editing, immersive, { ui.editing = false }) { ui.fullscreen = false }
 
     val start: StartPageViewModel = viewModel()
     val navigate: (String) -> Unit = { url ->
         web.load(url)
-        editing = false
+        ui.editing = false
     }
-    val actions = tabActions(viewModel, site, tab, web, context, navigate).copy(
-        startEdit = {
-            draft = TextFieldValue(state.url, TextRange(0, state.url.length))
-            editing = true
-        },
-        draftChange = { draft = it },
-        submit = { AddressResolver.resolve(draft.text)?.let(navigate) ?: run { editing = false } },
-        cancel = { editing = false },
-        openSettings = { onOpen(Overlay.SETTINGS) },
-        openDownloads = { onOpen(Overlay.DOWNLOADS) },
-        downloadMany = { web.webView.fileLinks { links = it } },
+    val base = tabActions(viewModel, site, tab, web, context, navigate)
+    val actions = screenActions(base, ui, tab, context, navigate, prefs.engine, onOpen).copy(
         showTabs = onShowTabs,
-        showBookmarks = { onOpen(Overlay.BOOKMARKS) },
+        downloadMany = { web.webView.fileLinks { ui.links = it } },
         addFavorite = {
             val name = state.title.ifBlank { AddressResolver.displayHost(state.url) }
             start.save(null, Favorite(name, state.url))
         },
     )
     AppTheme(state.isPrivate) {
-        key(tab.id) { BrowserScreen(state, editing, draft, menu, actions, web) }
-        links?.let { BatchPrompt(it, web) { links = null } }
+        val shown = if (immersive) state.copy(barCollapsed = true) else state
+        key(tab.id) { BrowserScreen(shown, ui.editing, ui.draft, menu, actions, web) }
+        ui.links?.let { BatchPrompt(it, web) { ui.links = null } }
     }
 }
+
+/** Keadaan layar milik satu tab; tidak termasuk keadaan halaman. */
+private class TabUi(
+    editing: MutableState<Boolean>,
+    draft: MutableState<TextFieldValue>,
+    fullscreen: MutableState<Boolean>,
+    links: MutableState<List<String>?>,
+) {
+    var editing by editing
+    var draft by draft
+    var fullscreen by fullscreen
+    var links by links
+}
+
+@Composable
+private fun rememberTabUi(id: Long): TabUi {
+    val editing = rememberSaveable(id) { mutableStateOf(false) }
+    val draft = rememberSaveable(id, stateSaver = TextFieldValue.Saver) {
+        mutableStateOf(TextFieldValue())
+    }
+    val fullscreen = rememberSaveable(id) { mutableStateOf(false) }
+    val links = remember(id) { mutableStateOf<List<String>?>(null) }
+    return remember(id) { TabUi(editing, draft, fullscreen, links) }
+}
+
+private fun screenActions(
+    base: BrowserActions,
+    ui: TabUi,
+    tab: Tab,
+    context: Context,
+    navigate: (String) -> Unit,
+    engine: SearchEngine,
+    onOpen: (Overlay) -> Unit,
+) = base.copy(
+    startEdit = {
+        val url = tab.state.value.url
+        ui.draft = TextFieldValue(url, TextRange(0, url.length))
+        ui.editing = true
+    },
+    draftChange = { ui.draft = it },
+    submit = {
+        AddressResolver.resolve(ui.draft.text, engine)?.let(navigate) ?: run { ui.editing = false }
+    },
+    cancel = { ui.editing = false },
+    openSettings = { onOpen(Overlay.SETTINGS) },
+    openDownloads = { onOpen(Overlay.DOWNLOADS) },
+    showBookmarks = { onOpen(Overlay.BOOKMARKS) },
+    collapse = {
+        ui.fullscreen = true
+        context.toast(R.string.fullscreen_hint)
+    },
+    expand = {
+        ui.fullscreen = false
+        tab.onBarCollapsed(false)
+    },
+)
 
 @Composable
 private fun menuInfo(viewModel: BrowserViewModel, site: SiteViewModel, url: String): MenuInfo {
@@ -108,8 +157,6 @@ private fun tabActions(
         viewModel.toggleBlocking()
         web.reload()
     },
-    expand = { tab.onBarCollapsed(false) },
-    collapse = { tab.onBarCollapsed(true) },
     open = navigate,
     toggleDesktop = { site.setDesktopMode(!site.desktopMode.value) },
 )

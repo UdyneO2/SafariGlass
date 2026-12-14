@@ -11,6 +11,7 @@ import android.view.WindowManager
 import android.webkit.WebChromeClient.CustomViewCallback
 import androidx.activity.ComponentActivity
 import androidx.activity.OnBackPressedCallback
+import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
@@ -19,6 +20,7 @@ import androidx.core.view.WindowInsetsControllerCompat
 class FullscreenVideo(private val context: Context) {
     private var view: View? = null
     private var callback: CustomViewCallback? = null
+    private var barsWereShown = true
     private var orientation = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
     private val back = object : OnBackPressedCallback(true) {
         override fun handleOnBackPressed() = exit()
@@ -30,6 +32,8 @@ class FullscreenVideo(private val context: Context) {
         view = video
         callback = onHidden
         orientation = activity.requestedOrientation
+        val insets = ViewCompat.getRootWindowInsets(activity.window.decorView)
+        barsWereShown = insets?.isVisible(WindowInsetsCompat.Type.statusBars()) != false
         video.setBackgroundColor(Color.BLACK)
         (activity.window.decorView as ViewGroup).addView(
             video,
@@ -52,7 +56,7 @@ class FullscreenVideo(private val context: Context) {
         if (activity != null) {
             activity.requestedOrientation = orientation
             activity.window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-            systemBars(activity, activity.window.decorView, visible = true)
+            systemBars(activity, activity.window.decorView, visible = barsWereShown)
         }
         callback?.onCustomViewHidden()
         callback = null

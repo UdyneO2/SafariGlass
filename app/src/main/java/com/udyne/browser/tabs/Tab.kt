@@ -3,8 +3,10 @@ package com.udyne.browser.tabs
 import android.content.MutableContextWrapper
 import android.graphics.Bitmap
 import com.udyne.browser.browser.BrowserEvents
+import com.udyne.browser.browser.BLANK_PAGE
 import com.udyne.browser.browser.BrowserState
 import com.udyne.browser.browser.WebController
+import com.udyne.browser.data.BrowsingPrefs
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
 
@@ -24,17 +26,22 @@ class Tab(
 
     override fun onPageStarted(url: String) {
         icon.value = null
-        state.update { it.copy(url = url, title = "", error = null, barCollapsed = false) }
+        val shown = address(url)
+        // Pratinjau halaman lama tidak mewakili halaman awal.
+        if (shown.isEmpty()) thumbnail.value = null
+        state.update { it.copy(url = shown, title = "", error = null, barCollapsed = false) }
         owner.onTabChanged()
     }
 
     override fun onHistory(url: String, canGoBack: Boolean, canGoForward: Boolean) {
-        state.update { it.copy(url = url, canGoBack = canGoBack, canGoForward = canGoForward) }
-        if (!isPrivate) owner.onVisit(url, "")
+        val shown = address(url)
+        state.update { it.copy(url = shown, canGoBack = canGoBack, canGoForward = canGoForward) }
+        if (!isPrivate) owner.onVisit(shown, "")
         owner.onTabChanged()
     }
 
     override fun onTitle(title: String) {
+        if (state.value.url.isEmpty()) return
         state.update { it.copy(title = title) }
         if (!isPrivate) owner.onVisit(state.value.url, title)
     }
@@ -55,6 +62,11 @@ class Tab(
 
     override fun isHttpAllowed(): Boolean = owner.httpAllowed
 
+    override fun browsing(): BrowsingPrefs = owner.browsing
+
+    /** Halaman kosong adalah halaman awal aplikasi. */
+    private fun address(url: String) = if (url == BLANK_PAGE) "" else url
+
     override fun onTrackerBlocked() = owner.onTrackerBlocked()
 
     override fun openInNewTab(url: String) = owner.openTab(isPrivate, url)
@@ -64,6 +76,7 @@ class Tab(
 interface TabHost {
     val blockingEnabled: Boolean
     val httpAllowed: Boolean
+    val browsing: BrowsingPrefs
     fun onTrackerBlocked()
     fun onTabChanged()
     fun onVisit(url: String, title: String)

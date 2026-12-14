@@ -5,6 +5,7 @@ import android.content.Context
 import android.net.Uri
 import android.os.Build
 import android.os.Environment
+import android.provider.DocumentsContract
 import android.provider.MediaStore
 import androidx.annotation.RequiresApi
 import androidx.core.content.FileProvider
@@ -16,13 +17,44 @@ import java.io.IOException
  * agar tidak perlu izin penyimpanan.
  */
 object FileSaver {
-    fun save(context: Context, source: File, name: String, mime: String): Uri =
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) publish(context, source, name, mime)
+    fun save(context: Context, source: File, name: String, mime: String, tree: String): Uri {
+        if (tree.isNotEmpty()) {
+            // Folder bisa sudah dihapus atau izinnya dicabut; file tetap disimpan di bawaan.
+            runCatching { into(context, Uri.parse(tree), source, name, mime) }
+                .onSuccess { return it }
+        }
+        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) publish(context, source, name, mime)
         else keep(context, source, name)
+    }
+
+    private fun into(context: Context, tree: Uri, source: File, name: String, mime: String): Uri {
+        val resolver = context.contentResolver
+        val folder = DocumentsContract.buildDocumentUriUsingTree(
+            tree, DocumentsContract.getTreeDocumentId(tree),
+        )
+        val type = mime.ifEmpty { "application/octet-stream" }
+        val uri = DocumentsContract.createDocument(resolver, folder, type, name)
+            ?: throw IOException("Tidak bisa membuat file")
+        try {
+            val output = resolver.openOutputStream(uri) ?: throw IOException("Tidak bisa menulis")
+            output.use { out -> source.inputStream().use { it.copyTo(out) } }
+        } catch (error: IOException) {
+            DocumentsContract.deleteDocument(resolver, uri)
+            throw error
+        }
+        return uri
+    }
 
     fun delete(context: Context, uri: String) {
         if (uri.isEmpty()) return
-        runCatching { context.contentResolver.delete(Uri.parse(uri), null, null) }
+        runCatching {
+            val target = Uri.parse(uri)
+            if (DocumentsContract.isDocumentUri(context, target)) {
+                DocumentsContract.deleteDocument(context.contentResolver, target)
+            } else {
+                context.contentResolver.delete(target, null, null)
+            }
+        }
     }
 
     @RequiresApi(Build.VERSION_CODES.Q)

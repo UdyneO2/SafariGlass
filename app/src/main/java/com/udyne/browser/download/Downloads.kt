@@ -17,6 +17,7 @@ import kotlinx.coroutines.flow.asStateFlow
 private const val TICK_MS = 1_000L
 private const val PARTS_KEY = "parts"
 private const val ACTIVE_KEY = "active"
+private const val FOLDER_KEY = "folder"
 
 /** Antrean unduhan untuk seluruh proses; jumlah file aktif dibatasi [maxActive]. */
 class Downloads private constructor(private val context: Context) {
@@ -36,7 +37,11 @@ class Downloads private constructor(private val context: Context) {
     private val mutableActive =
         MutableStateFlow(clampActive(prefs.getInt(ACTIVE_KEY, DEFAULT_ACTIVE)))
 
+    private val mutableFolder = MutableStateFlow(prefs.getString(FOLDER_KEY, "").orEmpty())
+
     val items = mutableItems.asStateFlow()
+    /** URI pohon folder pilihan pengguna; kosong berarti folder Download. */
+    val saveFolder = mutableFolder.asStateFlow()
     val maxActive = mutableActive.asStateFlow()
     val partsPerFile = mutableParts.asStateFlow()
 
@@ -57,6 +62,12 @@ class Downloads private constructor(private val context: Context) {
         mutableActive.value = clampActive(value)
         prefs.edit().putInt(ACTIVE_KEY, mutableActive.value).apply()
         pump()
+    }
+
+    /** Izin baca-tulis harus sudah dipegang permanen oleh pemanggil. */
+    fun setSaveFolder(tree: String) {
+        mutableFolder.value = tree
+        prefs.edit().putString(FOLDER_KEY, tree).apply()
     }
 
     fun enqueue(url: String, referrer: String, disposition: String?, mime: String?, private: Boolean) {
@@ -182,7 +193,7 @@ class Downloads private constructor(private val context: Context) {
     private fun finish(job: Job) {
         val temp = part(job.item.id)
         if (synchronized(this) { job.item.id !in jobs }) return
-        val uri = FileSaver.save(context, temp, job.item.name, job.item.mime)
+        val uri = FileSaver.save(context, temp, job.item.name, job.item.mime, mutableFolder.value)
         temp.delete()
         synchronized(this) {
             val size = job.parts.sumOf { it.done }

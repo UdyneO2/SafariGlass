@@ -1,6 +1,7 @@
 package com.udyne.browser.browser
 
 import android.app.Activity
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
@@ -95,6 +96,7 @@ private fun Switcher(viewModel: BrowserViewModel, tabs: List<Tab>, active: Tab, 
             onClose()
         },
     )
+    BackHandler(onBack = onClose)
     AppTheme(active.isPrivate) { TabSwitcher(tabs, active.id, active.isPrivate, actions) }
 }
 

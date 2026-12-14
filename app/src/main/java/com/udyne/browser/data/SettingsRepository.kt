@@ -9,6 +9,8 @@ import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import com.udyne.browser.browser.AgentChoice
+import com.udyne.browser.browser.SearchEngine
 import com.udyne.browser.site.SitePolicies
 import com.udyne.browser.start.DefaultFavorites
 import com.udyne.browser.start.Favorite
@@ -30,6 +32,11 @@ class SettingsRepository(private val context: Context) {
     private val blockedCount = intPreferencesKey("blocked_count")
     private val siteRules = stringSetPreferencesKey("site_policies")
     private val http = booleanPreferencesKey("allow_http")
+    private val track = booleanPreferencesKey("do_not_track")
+    private val webRtc = booleanPreferencesKey("block_webrtc")
+    private val engine = stringPreferencesKey("search_engine")
+    private val agent = stringPreferencesKey("user_agent")
+    private val customAgent = stringPreferencesKey("custom_user_agent")
     private val desktop = booleanPreferencesKey("desktop_mode")
     private val favoriteList = stringPreferencesKey("favorites")
     private val dns = stringPreferencesKey("dns")
@@ -45,6 +52,15 @@ class SettingsRepository(private val context: Context) {
     val totalBlocked = preferences.map { it[blockedCount] ?: 0 }
     val sitePolicies = preferences.map { SitePolicies.decode(it[siteRules].orEmpty()) }
     val allowHttp = preferences.map { it[http] ?: false }
+    val browsing = preferences.map {
+        BrowsingPrefs(
+            doNotTrack = it[track] ?: false,
+            blockWebRtc = it[webRtc] ?: false,
+            engine = parseChoice(it[engine], SearchEngine.GOOGLE),
+            agent = parseChoice(it[agent], AgentChoice.DEFAULT),
+            customAgent = it[customAgent].orEmpty(),
+        )
+    }
     val desktopMode = preferences.map { it[desktop] ?: false }
     val dnsKey = preferences.map { it[dns] }
     val favorites = preferences.map { prefs ->
@@ -60,6 +76,16 @@ class SettingsRepository(private val context: Context) {
     suspend fun setBlockingEnabled(enabled: Boolean) = put(blockTrackers, enabled)
     suspend fun setSitePolicies(policies: SitePolicies) = put(siteRules, policies.encode())
     suspend fun setAllowHttp(allowed: Boolean) = put(http, allowed)
+    suspend fun setBrowsing(value: BrowsingPrefs) {
+        context.dataStore.edit {
+            it[track] = value.doNotTrack
+            it[webRtc] = value.blockWebRtc
+            it[engine] = value.engine.name
+            it[agent] = value.agent.name
+            it[customAgent] = value.customAgent
+        }
+    }
+
     suspend fun setDesktopMode(enabled: Boolean) = put(desktop, enabled)
     suspend fun setDns(key: String) = put(dns, key)
 

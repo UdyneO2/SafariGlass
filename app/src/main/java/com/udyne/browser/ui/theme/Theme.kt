@@ -48,12 +48,12 @@ private val LightBar = BarColors(
 )
 
 private val DarkBar = BarColors(
-    bar = Color(0xFF252525),
-    field = Color(0xFF404040),
+    bar = Color(0xFF1A1A1A),
+    field = Color(0xFF2C2C2C),
     separator = Color(0x4DFFFFFF),
     disabled = Color(0x4DEBEBF5),
-    card = Color(0xFF2C2C2E),
-    grouped = Color(0xFF1C1C1E),
+    card = Color(0xFF1E1E1E),
+    grouped = Color(0xFF121212),
     pill = Color(0xFF3A3A3C),
 )
 
@@ -103,9 +103,9 @@ private fun typography(scale: Float): Typography {
 /** Warna sistem iOS. Semua wadah diisi agar tidak ada sisa warna bawaan Material. */
 private fun scheme(dark: Boolean): ColorScheme {
     val blue = Color(if (dark) 0xFF0A84FF else 0xFF007AFF)
-    val page = Color(if (dark) 0xFF1C1C1E else 0xFFFFFFFF)
-    val card = Color(if (dark) 0xFF2C2C2E else 0xFFFFFFFF)
-    val fill = Color(if (dark) 0xFF3A3A3C else 0xFFE9E9EB)
+    val page = Color(if (dark) 0xFF121212 else 0xFFFFFFFF)
+    val card = Color(if (dark) 0xFF1E1E1E else 0xFFFFFFFF)
+    val fill = Color(if (dark) 0xFF2C2C2C else 0xFFE9E9EB)
     val label = Color(if (dark) 0xFFFFFFFF else 0xFF000000)
     val secondary = Color(if (dark) 0xFF98989F else 0xFF6C6C70)
     val red = Color(if (dark) 0xFFFF453A else 0xFFFF3B30)

@@ -4,6 +4,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -16,7 +17,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.webkit.WebViewFeature
 import com.udyne.browser.R
+import com.udyne.browser.data.BrowsingPrefs
 import com.udyne.browser.dns.DnsChoice
 import com.udyne.browser.download.Downloads
 import com.udyne.browser.download.MAX_ACTIVE_LIMIT
@@ -34,10 +37,12 @@ class GeneralActions(
     val history: () -> Unit,
     val siteChanged: () -> Unit,
     val dataCleared: () -> Unit,
+    val browsing: (BrowsingPrefs) -> Unit,
 )
 
 private val SECTIONS = listOf(
-    R.string.section_site, R.string.section_data, R.string.downloads, R.string.section_misc,
+    R.string.section_site, R.string.section_data, R.string.section_privacy,
+    R.string.downloads, R.string.section_misc,
 )
 
 /** Tidak boleh berisi LazyColumn karena seluruh kolom sudah bisa digulir. */
@@ -47,6 +52,7 @@ fun GeneralTab(
     host: String?,
     dns: DnsChoice,
     blocking: Boolean,
+    prefs: BrowsingPrefs,
     actions: GeneralActions,
 ) {
     // Satu bit per bagian; semuanya tertutup di awal.
@@ -63,7 +69,8 @@ fun GeneralTab(
                 when (index) {
                     0 -> SiteSection(site, host, actions.siteChanged)
                     1 -> DataSection(site, actions)
-                    2 -> DownloadSection()
+                    2 -> PrivacySection(prefs, actions.browsing)
+                    3 -> DownloadSection()
                     else -> {
                         DnsSettings(dns, actions.dns)
                         SwitchRow(
@@ -99,8 +106,26 @@ private fun DownloadSection() {
     val downloads = Downloads.of(LocalContext.current)
     val parts by downloads.partsPerFile.collectAsStateWithLifecycle()
     val active by downloads.maxActive.collectAsStateWithLifecycle()
+    FolderRow()
     StepperRow(stringResource(R.string.parts_per_file), parts, MAX_PARTS, downloads::setPartsPerFile)
     StepperRow(
         stringResource(R.string.max_active), active, MAX_ACTIVE_LIMIT, downloads::setMaxActive,
+    )
+}
+
+@Composable
+private fun PrivacySection(prefs: BrowsingPrefs, onChange: (BrowsingPrefs) -> Unit) {
+    SwitchRow(stringResource(R.string.do_not_track), prefs.doNotTrack) {
+        onChange(prefs.copy(doNotTrack = !prefs.doNotTrack))
+    }
+    SwitchRow(stringResource(R.string.block_webrtc), prefs.blockWebRtc) {
+        onChange(prefs.copy(blockWebRtc = !prefs.blockWebRtc))
+    }
+    val supported = WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)
+    Text(
+        stringResource(if (supported) R.string.privacy_note else R.string.privacy_unsupported),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.padding(horizontal = 16.fdp),
     )
 }
