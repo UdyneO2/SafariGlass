@@ -12,16 +12,17 @@ Browser Android (Jetpack Compose + WebView) dengan UI bergaya Safari. Rencana le
 - Pengaturan situs (menu AA): JavaScript, pop-up, pindah situs, aplikasi lain, lokasi, kamera, mikrofon, unduhan; mode desktop; hapus data.
 - Bar bawah berubah menjadi pill melayang saat halaman di-scroll.
 - Multi-tab, tab private, pratinjau tab; tab biasa dipulihkan saat dibuka lagi.
-- DNS over HTTPS (menu AA, Pengaturan) lewat proxy lokal di dalam aplikasi.
+- DNS over HTTPS (Pengaturan > Umum > Lainnya) lewat proxy lokal di dalam aplikasi.
 - Bookmark (gabung dengan favorit) bisa ditambah, diedit, digeser, dihapus; 8 pertama tampil di halaman awal.
 - History lokal 90 hari dengan pencarian; tab private tidak dicatat.
-- Unduhan multipart (default 8, maksimal 25 bagian), 3 file bersamaan, jeda/lanjut, unduh banyak, notifikasi. Android 10+ menyimpan ke folder Download; di bawahnya ke folder aplikasi.
-- Pengaturan layar penuh dengan tab liquid glass (library `backdrop`): Situs, Unduhan, Jelajah, About.
+- Unduhan multipart (default 8, maksimal 25 bagian), 1-5 file bersamaan (default 3), jeda/lanjut, unduh banyak, notifikasi. Android 10+ menyimpan ke folder Download; di bawahnya ke folder aplikasi.
+- Pengaturan empat tab liquid glass (library `backdrop`): Umum, Tampilan, Lanjutan, Tentang. Bookmark, Riwayat, dan Unduhan punya layar sendiri.
+- Tema, bahasa (Indonesia/English), dan orientasi bisa dipilih. HTTP ditahan kecuali diizinkan.
 - Login situs tersimpan lewat cookie; kata sandi lewat pengisi otomatis Android.
 - Halaman memenuhi layar; bar melayang di atasnya.
 - Bar bawah berbahan "liquid glass": buram dan bias tepi di atas halaman awal (Android 12+/13+); di atas halaman web warna buram tanpa blur agar WebView tidak berkedip.
 - Video halaman bisa layar penuh (lanskap, bar sistem disembunyikan, tombol kembali untuk keluar).
-- Fitur history, unduhan, dan tab pengaturan belum dikompilasi dengan Android SDK. Logika mesin unduh, history, DNS, dan alamat sudah diuji di JVM.
+- Kode Android dan Compose belum dikompilasi dengan Android SDK. Logika murni sudah diuji di JVM.
 
 ## Catatan
 - HTTP tanpa enkripsi diizinkan agar situs lama bisa dibuka; ikon gembok hanya muncul untuk HTTPS.

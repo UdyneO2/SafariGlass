@@ -8,6 +8,9 @@ object TrackerBlocker {
         "connect.facebook.net", "scorecardresearch.com", "quantserve.com", "hotjar.com",
         "criteo.com", "criteo.net", "taboola.com", "outbrain.com", "adnxs.com",
         "amazon-adsystem.com", "clarity.ms", "mixpanel.com", "segment.io", "appsflyer.com",
+        "adsafeprotected.com", "pubmatic.com", "rubiconproject.com", "openx.net", "moatads.com",
+        "casalemedia.com", "smartadserver.com", "popads.net", "propellerads.com",
+        "adsterra.com", "mgid.com", "applovin.com",
     )
 
     /** Permintaan ke domain milik halaman itu sendiri tidak diblokir. */

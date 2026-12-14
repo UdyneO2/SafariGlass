@@ -16,9 +16,11 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -37,7 +39,7 @@ import java.text.DateFormat
 import java.util.Date
 
 @Composable
-fun HistoryList(onOpen: (String) -> Unit) {
+fun HistoryList(bottomSpace: Dp, onOpen: (String) -> Unit) {
     val context = LocalContext.current
     val store = HistoryStore.of(context)
     val entries by store.entries.collectAsStateWithLifecycle()
@@ -46,7 +48,7 @@ fun HistoryList(onOpen: (String) -> Unit) {
     val days = History.search(entries, query).groupBy { localDay(it.time) }
     LazyColumn(
         verticalArrangement = Arrangement.spacedBy(8.fdp),
-        contentPadding = PaddingValues(start = 16.fdp, end = 16.fdp, bottom = tabBarSpace()),
+        contentPadding = PaddingValues(start = 16.fdp, end = 16.fdp, bottom = bottomSpace),
     ) {
         item { IosField(query, { query = it }, stringResource(R.string.search_history)) }
         if (days.isEmpty()) item { Text(stringResource(R.string.history_empty)) }
@@ -74,10 +76,11 @@ fun HistoryList(onOpen: (String) -> Unit) {
 
 @Composable
 private fun DayHeader(day: Long, time: Long) {
+    val locale = LocalConfiguration.current.locales[0]
     val text = when (localDay(System.currentTimeMillis()) - day) {
         0L -> stringResource(R.string.today)
         1L -> stringResource(R.string.yesterday)
-        else -> DateFormat.getDateInstance(DateFormat.LONG).format(Date(time))
+        else -> DateFormat.getDateInstance(DateFormat.LONG, locale).format(Date(time))
     }
     Text(text, style = MaterialTheme.typography.titleSmall)
 }

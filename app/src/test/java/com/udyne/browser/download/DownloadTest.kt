@@ -83,6 +83,13 @@ private fun download(server: FakeServer, parts: Int): Pair<ByteArray, List<Part>
 }
 
 class DownloadTest {
+    @Test
+    fun activeLimitIsClamped(): Unit {
+        assertEquals(1, clampActive(0))
+        assertEquals(5, clampActive(9))
+        assertEquals(3, clampActive(DEFAULT_ACTIVE))
+    }
+
     @Test fun splitCoversWholeFile() {
         val parts = planParts(10_000_003, 8, true)
         assertEquals(8, parts.size)

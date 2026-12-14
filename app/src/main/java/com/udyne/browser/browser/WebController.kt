@@ -31,6 +31,10 @@ class WebController(
     private val gate = TabGate(siteGate, isPrivate)
     private var scrolled = 0
     private var desktop = false
+
+    /** true selama pesan HTTP menutupi halaman lain yang masih termuat. */
+    var coversPage = false
+        private set
     private val client = PageClient(this, events, gate)
     val fullscreen = FullscreenVideo(context)
 
@@ -67,18 +71,28 @@ class WebController(
 
     /** Terapkan setelan milik situs tujuan sebelum halamannya dimuat. */
     fun prepare(url: String) {
+        coversPage = false
         client.expect(url)
         val host = Uri.parse(url).host?.let(SiteRules::hostKey)
         webView.settings.javaScriptEnabled =
             gate.policy(SitePermission.JAVASCRIPT, host) != Policy.BLOCK
     }
 
+    /** true bila [url] ditahan karena HTTP tidak diizinkan; pesannya sudah ditampilkan. */
+    fun refuseHttp(url: String): Boolean {
+        if (!blocksHttp(url, events.isHttpAllowed())) return false
+        events.onError(url, context.getString(R.string.http_blocked))
+        coversPage = webView.url != null && webView.url != url
+        return true
+    }
+
     fun load(url: String) {
+        if (refuseHttp(url)) return
         prepare(url)
         webView.loadUrl(url)
     }
 
-    fun goBack() = webView.goBack()
+    fun goBack() = if (coversPage) uncover() else webView.goBack()
     fun goForward() = webView.goForward()
     fun stop() = webView.stopLoading()
     fun setTextZoom(percent: Int) { webView.settings.textZoom = percent }
@@ -86,6 +100,14 @@ class WebController(
     fun reload() {
         webView.url?.let(::prepare)
         webView.reload()
+    }
+
+    /** Kembali ke halaman di balik pesan tanpa memuat ulang. */
+    private fun uncover() {
+        coversPage = false
+        events.onPageStarted(webView.url.orEmpty())
+        events.onTitle(webView.title.orEmpty())
+        events.onProgress(100)
     }
 
     fun setDesktopMode(enabled: Boolean) {

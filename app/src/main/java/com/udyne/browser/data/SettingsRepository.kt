@@ -29,6 +29,7 @@ class SettingsRepository(private val context: Context) {
     private val blockTrackers = booleanPreferencesKey("block_trackers")
     private val blockedCount = intPreferencesKey("blocked_count")
     private val siteRules = stringSetPreferencesKey("site_policies")
+    private val http = booleanPreferencesKey("allow_http")
     private val desktop = booleanPreferencesKey("desktop_mode")
     private val favoriteList = stringPreferencesKey("favorites")
     private val dns = stringPreferencesKey("dns")
@@ -43,6 +44,7 @@ class SettingsRepository(private val context: Context) {
     val blockingEnabled = preferences.map { it[blockTrackers] ?: true }
     val totalBlocked = preferences.map { it[blockedCount] ?: 0 }
     val sitePolicies = preferences.map { SitePolicies.decode(it[siteRules].orEmpty()) }
+    val allowHttp = preferences.map { it[http] ?: false }
     val desktopMode = preferences.map { it[desktop] ?: false }
     val dnsKey = preferences.map { it[dns] }
     val favorites = preferences.map { prefs ->
@@ -57,6 +59,7 @@ class SettingsRepository(private val context: Context) {
     suspend fun setPrivacyVisible(visible: Boolean) = put(showPrivacy, visible)
     suspend fun setBlockingEnabled(enabled: Boolean) = put(blockTrackers, enabled)
     suspend fun setSitePolicies(policies: SitePolicies) = put(siteRules, policies.encode())
+    suspend fun setAllowHttp(allowed: Boolean) = put(http, allowed)
     suspend fun setDesktopMode(enabled: Boolean) = put(desktop, enabled)
     suspend fun setDns(key: String) = put(dns, key)
 

@@ -20,7 +20,7 @@ private val LICENSES = listOf(
     "Inter" to "SIL Open Font License 1.1",
     "Lucide" to "ISC License",
     "AndroidLiquidGlass (backdrop)" to "Apache License 2.0",
-    "AndroidX dan Jetpack Compose" to "Apache License 2.0",
+    "AndroidX, Jetpack Compose" to "Apache License 2.0",
 )
 
 @Composable

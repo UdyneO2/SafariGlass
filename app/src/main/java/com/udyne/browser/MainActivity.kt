@@ -1,18 +1,39 @@
 package com.udyne.browser
 
+import android.content.Context
+import android.content.pm.ActivityInfo
 import android.os.Bundle
 import android.webkit.CookieManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.udyne.browser.browser.BrowserRoute
+import com.udyne.browser.data.AppearanceStore
+import com.udyne.browser.data.Orientation
+import com.udyne.browser.data.isDark
+import com.udyne.browser.data.localized
 import com.udyne.browser.ui.theme.PerambanTheme
 
 class MainActivity : ComponentActivity() {
+    override fun attachBaseContext(newBase: Context) {
+        val language = AppearanceStore.of(newBase).value.value.language
+        super.attachBaseContext(newBase.localized(language))
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
-        setContent { PerambanTheme { BrowserRoute() } }
+        val store = AppearanceStore.of(this)
+        setContent {
+            val appearance by store.value.collectAsStateWithLifecycle()
+            SideEffect { requestedOrientation = appearance.orientation.screen() }
+            val dark = isDark(appearance.theme, isSystemInDarkTheme(), false)
+            PerambanTheme(dark) { BrowserRoute() }
+        }
     }
 
     override fun onStop() {
@@ -20,4 +41,10 @@ class MainActivity : ComponentActivity() {
         CookieManager.getInstance().flush()
         super.onStop()
     }
+}
+
+private fun Orientation.screen() = when (this) {
+    Orientation.AUTO -> ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
+    Orientation.PORTRAIT -> ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+    Orientation.LANDSCAPE -> ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
 }

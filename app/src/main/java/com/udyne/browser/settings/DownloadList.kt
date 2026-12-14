@@ -13,10 +13,10 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.udyne.browser.R
@@ -24,41 +24,24 @@ import com.udyne.browser.browser.toast
 import com.udyne.browser.download.DownloadItem
 import com.udyne.browser.download.DownloadState
 import com.udyne.browser.download.Downloads
-import com.udyne.browser.download.MAX_PARTS
 import com.udyne.browser.download.formatBytes
 import com.udyne.browser.download.label
 import com.udyne.browser.ui.components.GroupedCard
 import com.udyne.browser.ui.theme.fdp
 
 @Composable
-fun DownloadsTab() {
-    val context = LocalContext.current
-    val downloads = Downloads.of(context)
+fun DownloadList(bottomSpace: Dp) {
+    val downloads = Downloads.of(LocalContext.current)
     val items by downloads.items.collectAsStateWithLifecycle()
-    val parts by downloads.partsPerFile.collectAsStateWithLifecycle()
-    val visible = items.filterNot { it.private }.asReversed()
+    // Yang belum selesai di atas, lalu yang terbaru.
+    val visible = items.filterNot { it.private }
+        .sortedWith(compareBy<DownloadItem> { it.state == DownloadState.DONE }.thenByDescending { it.id })
     LazyColumn(
         verticalArrangement = Arrangement.spacedBy(12.fdp),
-        contentPadding = PaddingValues(start = 16.fdp, end = 16.fdp, bottom = tabBarSpace()),
+        contentPadding = PaddingValues(start = 16.fdp, end = 16.fdp, bottom = bottomSpace),
     ) {
-        item { PartsSetting(parts, downloads::setPartsPerFile) }
         if (visible.isEmpty()) item { Text(stringResource(R.string.downloads_empty)) }
         items(visible, key = { it.id }) { DownloadRow(it, downloads) }
-    }
-}
-
-@Composable
-private fun PartsSetting(parts: Int, onChange: (Int) -> Unit) {
-    GroupedCard {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.padding(start = 16.fdp, end = 4.fdp),
-        ) {
-            Text(stringResource(R.string.parts_per_file), Modifier.weight(1f))
-            TextButton(onClick = { onChange(parts - 1) }, enabled = parts > 1) { Text("−") }
-            Text("$parts")
-            TextButton(onClick = { onChange(parts + 1) }, enabled = parts < MAX_PARTS) { Text("+") }
-        }
     }
 }
 

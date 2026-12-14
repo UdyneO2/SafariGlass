@@ -35,7 +35,9 @@ fun DnsSettings(selected: DnsChoice, onSelect: (DnsChoice) -> Unit) {
                 return@GroupedCard
             }
             DnsChoice.presets.forEach { choice ->
-                DnsRow(choice.label, choice.key == selected.key) { onSelect(choice) }
+                val label = if (choice == DnsChoice.SYSTEM) stringResource(R.string.theme_system)
+                else choice.label
+                DnsRow(label, choice.key == selected.key) { onSelect(choice) }
                 HorizontalDivider(Modifier.padding(start = 16.fdp), color = barColors.separator)
             }
             CustomDns(selected, onSelect)

@@ -18,4 +18,11 @@ class TrackerBlockerTest {
 
     @Test
     fun missingHostIsAllowed() = check(false, null, "example.org")
+
+    @Test
+    fun adNetworksAreBlocked() {
+        check(true, "ads.pubmatic.com", "example.org")
+        check(true, "x.popads.net", "example.org")
+        check(true, "applovin.com", "example.org")
+    }
 }

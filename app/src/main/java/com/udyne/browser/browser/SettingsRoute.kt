@@ -4,23 +4,31 @@ import android.net.Uri
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.udyne.browser.R
 import com.udyne.browser.history.HistoryStore
 import com.udyne.browser.settings.AboutTab
-import com.udyne.browser.settings.DownloadsTab
-import com.udyne.browser.settings.ExploreTab
+import com.udyne.browser.settings.AdvancedTab
+import com.udyne.browser.settings.BookmarkList
+import com.udyne.browser.settings.DisplayTab
+import com.udyne.browser.settings.DownloadList
+import com.udyne.browser.settings.GeneralActions
+import com.udyne.browser.settings.GeneralTab
+import com.udyne.browser.settings.HistoryList
+import com.udyne.browser.settings.ListScreen
 import com.udyne.browser.settings.SettingsScreen
-import com.udyne.browser.settings.SiteTab
-import com.udyne.browser.settings.TAB_DOWNLOADS
-import com.udyne.browser.settings.TAB_EXPLORE
-import com.udyne.browser.settings.TAB_SITE
+import com.udyne.browser.settings.TAB_ADVANCED
+import com.udyne.browser.settings.TAB_DISPLAY
+import com.udyne.browser.settings.TAB_GENERAL
+import com.udyne.browser.settings.listBottomSpace
 import com.udyne.browser.site.SiteRules
 import com.udyne.browser.site.SiteViewModel
 import com.udyne.browser.start.StartPageViewModel
 import com.udyne.browser.tabs.Tab
 
-/** Menghubungkan layar pengaturan dengan tab aktif. [onTab] -1 menutup layar. */
+/** Menghubungkan layar pengaturan dengan tab aktif. */
 @Composable
 fun Settings(
     viewModel: BrowserViewModel,
@@ -28,28 +36,69 @@ fun Settings(
     tab: Tab,
     selected: Int,
     onTab: (Int) -> Unit,
+    onOverlay: (Overlay) -> Unit,
 ) {
     val context = LocalContext.current
     val state by tab.state.collectAsStateWithLifecycle()
     val dns by viewModel.dns.collectAsStateWithLifecycle()
-    val start: StartPageViewModel = viewModel()
-    val web = { viewModel.web(tab, context, site) }
-    val open: (String) -> Unit = {
-        web().load(it)
-        onTab(-1)
-    }
-    val reload = { web().reload() }
+    val blocking by viewModel.blocking.collectAsStateWithLifecycle()
+    val allowHttp by viewModel.allowHttp.collectAsStateWithLifecycle()
+    val reload = { viewModel.web(tab, context, site).reload() }
     val host = Uri.parse(state.url).host?.let(SiteRules::hostKey)
+    val general = GeneralActions(
+        dns = viewModel::setDns,
+        toggleBlocking = {
+            viewModel.toggleBlocking()
+            reload()
+        },
+        history = { onOverlay(Overlay.HISTORY) },
+        siteChanged = reload,
+        dataCleared = {
+            HistoryStore.of(context).clear()
+            reload()
+        },
+    )
     AppTheme(state.isPrivate) {
-        SettingsScreen(selected, onTab, onClose = { onTab(-1) }) { page ->
+        SettingsScreen(selected, onTab, onClose = { onOverlay(Overlay.NONE) }) { page ->
             when (page) {
-                TAB_SITE -> SiteTab(site, host, dns, viewModel::setDns, reload)
-                TAB_DOWNLOADS -> DownloadsTab()
-                TAB_EXPLORE -> ExploreTab(start, site, state.isPrivate, open) {
-                    HistoryStore.of(context).clear()
-                    reload()
-                }
+                TAB_GENERAL -> GeneralTab(site, host, dns, blocking, general)
+                TAB_DISPLAY -> DisplayTab()
+                TAB_ADVANCED -> AdvancedTab(allowHttp) { viewModel.setAllowHttp(!allowHttp) }
                 else -> AboutTab()
+            }
+        }
+    }
+}
+
+/** Layar Bookmark, Riwayat, atau Unduhan. */
+@Composable
+fun ListPage(
+    viewModel: BrowserViewModel,
+    site: SiteViewModel,
+    tab: Tab,
+    page: Overlay,
+    onOverlay: (Overlay) -> Unit,
+) {
+    val context = LocalContext.current
+    val state by tab.state.collectAsStateWithLifecycle()
+    val start: StartPageViewModel = viewModel()
+    val open: (String) -> Unit = {
+        viewModel.web(tab, context, site).load(it)
+        onOverlay(Overlay.NONE)
+    }
+    val title = when (page) {
+        Overlay.BOOKMARKS -> R.string.bookmarks
+        Overlay.HISTORY -> R.string.history
+        else -> R.string.downloads
+    }
+    // Riwayat dibuka dari Pengaturan, jadi ditutup kembali ke sana.
+    val back = if (page == Overlay.HISTORY) Overlay.SETTINGS else Overlay.NONE
+    AppTheme(state.isPrivate) {
+        ListScreen(stringResource(title), onClose = { onOverlay(back) }) {
+            when (page) {
+                Overlay.BOOKMARKS -> BookmarkList(start, state.isPrivate, listBottomSpace(), open)
+                Overlay.HISTORY -> HistoryList(listBottomSpace(), open)
+                else -> DownloadList(listBottomSpace())
             }
         }
     }

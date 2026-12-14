@@ -2,6 +2,11 @@ package com.udyne.browser.download
 
 const val DEFAULT_PARTS = 8
 const val MAX_PARTS = 25
+const val DEFAULT_ACTIVE = 3
+const val MAX_ACTIVE_LIMIT = 5
+
+/** Jumlah file yang diunduh bersamaan. */
+fun clampActive(value: Int): Int = value.coerceIn(1, MAX_ACTIVE_LIMIT)
 const val MIN_SPLIT_BYTES = 5L * 1024 * 1024
 
 /** Potongan file [start]..[end] (inklusif). [end] -1 berarti ukuran tidak diketahui. */

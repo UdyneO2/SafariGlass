@@ -36,6 +36,7 @@ class BrowserViewModel(application: Application) : AndroidViewModel(application)
     private val mutableDns = MutableStateFlow(DnsChoice.SYSTEM)
     private val mutableBlocking = MutableStateFlow(true)
     private val mutableZoom = MutableStateFlow(100)
+    private val mutableHttp = MutableStateFlow(false)
     private var nextId = 1L
 
     val tabs = mutableTabs.asStateFlow()
@@ -43,6 +44,8 @@ class BrowserViewModel(application: Application) : AndroidViewModel(application)
     val dns = mutableDns.asStateFlow()
     val blocking = mutableBlocking.asStateFlow()
     val textZoom = mutableZoom.asStateFlow()
+    val allowHttp = mutableHttp.asStateFlow()
+    override val httpAllowed: Boolean get() = mutableHttp.value
 
     override val blockingEnabled: Boolean get() = mutableBlocking.value
 
@@ -58,6 +61,8 @@ class BrowserViewModel(application: Application) : AndroidViewModel(application)
         viewModelScope.launch {
             // DNS harus aktif sebelum tab mana pun memuat halaman.
             mutableDns.value = DnsChoice.of(settings.dnsKey.first())
+            // Sama dengan DNS: aturan HTTP harus terbaca sebelum tab dipulihkan.
+            mutableHttp.value = settings.allowHttp.first()
             val session = settings.session.first()
             DnsSwitcher.apply(mutableDns.value) { restore(session) }
         }
@@ -160,6 +165,11 @@ class BrowserViewModel(application: Application) : AndroidViewModel(application)
 
     fun changeTextZoom(delta: Int) =
         mutableZoom.update { (it + delta).coerceIn(50, 200) }
+
+    fun setAllowHttp(allowed: Boolean) {
+        mutableHttp.value = allowed
+        viewModelScope.launch { settings.setAllowHttp(allowed) }
+    }
 
     fun setDns(choice: DnsChoice) {
         mutableDns.value = choice

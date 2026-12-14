@@ -14,11 +14,11 @@ import kotlin.concurrent.thread
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
-private const val MAX_ACTIVE = 3
 private const val TICK_MS = 1_000L
 private const val PARTS_KEY = "parts"
+private const val ACTIVE_KEY = "active"
 
-/** Antrean unduhan untuk seluruh proses: paling banyak [MAX_ACTIVE] file aktif. */
+/** Antrean unduhan untuk seluruh proses; jumlah file aktif dibatasi [maxActive]. */
 class Downloads private constructor(private val context: Context) {
     private class Job(var item: DownloadItem, var parts: List<Part>, var etag: String) {
         var engine: SegmentedDownload? = null
@@ -33,7 +33,11 @@ class Downloads private constructor(private val context: Context) {
     private val mutableParts =
         MutableStateFlow(prefs.getInt(PARTS_KEY, DEFAULT_PARTS).coerceIn(1, MAX_PARTS))
 
+    private val mutableActive =
+        MutableStateFlow(clampActive(prefs.getInt(ACTIVE_KEY, DEFAULT_ACTIVE)))
+
     val items = mutableItems.asStateFlow()
+    val maxActive = mutableActive.asStateFlow()
     val partsPerFile = mutableParts.asStateFlow()
 
     init {
@@ -46,6 +50,13 @@ class Downloads private constructor(private val context: Context) {
     fun setPartsPerFile(value: Int) {
         mutableParts.value = value.coerceIn(1, MAX_PARTS)
         prefs.edit().putInt(PARTS_KEY, mutableParts.value).apply()
+    }
+
+    /** Menurunkan batas tidak menghentikan unduhan yang sudah berjalan. */
+    fun setMaxActive(value: Int) {
+        mutableActive.value = clampActive(value)
+        prefs.edit().putInt(ACTIVE_KEY, mutableActive.value).apply()
+        pump()
     }
 
     fun enqueue(url: String, referrer: String, disposition: String?, mime: String?, private: Boolean) {
@@ -106,7 +117,7 @@ class Downloads private constructor(private val context: Context) {
             jobs.values
                 .filter { it.item.state == DownloadState.QUEUED && it.engine == null }
                 .forEach { job ->
-                    if (active >= MAX_ACTIVE) return@forEach
+                    if (active >= mutableActive.value) return@forEach
                     active++
                     start(job)
                 }

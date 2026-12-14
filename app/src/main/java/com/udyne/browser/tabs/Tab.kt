@@ -53,6 +53,8 @@ class Tab(
 
     override fun isBlockingEnabled(): Boolean = owner.blockingEnabled
 
+    override fun isHttpAllowed(): Boolean = owner.httpAllowed
+
     override fun onTrackerBlocked() = owner.onTrackerBlocked()
 
     override fun openInNewTab(url: String) = owner.openTab(isPrivate, url)
@@ -61,6 +63,7 @@ class Tab(
 /** Yang dibutuhkan sebuah tab dari pengelolanya. */
 interface TabHost {
     val blockingEnabled: Boolean
+    val httpAllowed: Boolean
     fun onTrackerBlocked()
     fun onTabChanged()
     fun onVisit(url: String, title: String)

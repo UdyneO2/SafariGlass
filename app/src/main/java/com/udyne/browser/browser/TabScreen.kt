@@ -19,8 +19,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.udyne.browser.download.BatchDialog
 import com.udyne.browser.download.fileLinks
-import com.udyne.browser.settings.TAB_EXPLORE
-import com.udyne.browser.settings.TAB_SITE
 import com.udyne.browser.site.SiteViewModel
 import com.udyne.browser.start.Favorite
 import com.udyne.browser.start.StartPageViewModel
@@ -32,7 +30,7 @@ fun TabScreen(
     site: SiteViewModel,
     tab: Tab,
     onShowTabs: () -> Unit,
-    onSettings: (Int) -> Unit,
+    onOpen: (Overlay) -> Unit,
 ) {
     val state by tab.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
@@ -45,9 +43,7 @@ fun TabScreen(
     }
     LaunchedEffect(web, menu.textZoom) { web.setTextZoom(menu.textZoom) }
     LaunchedEffect(web, menu.desktop) { web.setDesktopMode(menu.desktop) }
-    BackHandler(enabled = editing || state.canGoBack) {
-        if (editing) editing = false else web.goBack()
-    }
+    BackHandler(editing || state.canGoBack || web.coversPage) { if (editing) editing = false else web.goBack() }
 
     val start: StartPageViewModel = viewModel()
     val navigate: (String) -> Unit = { url ->
@@ -62,10 +58,11 @@ fun TabScreen(
         draftChange = { draft = it },
         submit = { AddressResolver.resolve(draft.text)?.let(navigate) ?: run { editing = false } },
         cancel = { editing = false },
-        openSettings = { onSettings(TAB_SITE) },
+        openSettings = { onOpen(Overlay.SETTINGS) },
+        openDownloads = { onOpen(Overlay.DOWNLOADS) },
         downloadMany = { web.webView.fileLinks { links = it } },
         showTabs = onShowTabs,
-        showBookmarks = { onSettings(TAB_EXPLORE) },
+        showBookmarks = { onOpen(Overlay.BOOKMARKS) },
         addFavorite = {
             val name = state.title.ifBlank { AddressResolver.displayHost(state.url) }
             start.save(null, Favorite(name, state.url))

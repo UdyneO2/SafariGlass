@@ -1,10 +1,13 @@
 package com.udyne.browser.download
 
 import android.app.Service
+import android.content.Context
 import android.content.Intent
 import android.content.pm.ServiceInfo
 import android.os.Build
 import android.os.IBinder
+import com.udyne.browser.data.AppearanceStore
+import com.udyne.browser.data.localized
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -19,6 +22,11 @@ class DownloadService : Service() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private lateinit var downloads: Downloads
     private lateinit var notifications: DownloadNotifications
+
+    override fun attachBaseContext(newBase: Context) {
+        val language = AppearanceStore.of(newBase).value.value.language
+        super.attachBaseContext(newBase.localized(language))
+    }
 
     override fun onCreate() {
         super.onCreate()

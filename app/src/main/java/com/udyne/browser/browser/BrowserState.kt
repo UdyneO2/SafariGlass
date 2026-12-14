@@ -26,6 +26,7 @@ interface BrowserEvents {
     fun onError(url: String, message: String)
     fun onBarCollapsed(collapsed: Boolean)
     fun isBlockingEnabled(): Boolean
+    fun isHttpAllowed(): Boolean
     fun onTrackerBlocked()
     fun openInNewTab(url: String)
 }

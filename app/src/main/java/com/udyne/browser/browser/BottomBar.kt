@@ -35,6 +35,7 @@ data class BrowserActions(
     val expand: () -> Unit,
     val open: (String) -> Unit,
     val openSettings: () -> Unit = { },
+    val openDownloads: () -> Unit = { },
     val showTabs: () -> Unit = { },
     val showBookmarks: () -> Unit = { },
     val downloadMany: () -> Unit = { },

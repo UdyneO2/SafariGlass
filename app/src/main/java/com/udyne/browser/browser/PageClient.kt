@@ -36,6 +36,8 @@ class PageClient(
         }
         if (!request.isForMainFrame) return false
         val url = request.url.toString()
+        // Termasuk pengalihan server dari HTTPS ke HTTP.
+        if (web.refuseHttp(url)) return true
         val from = view.url?.let { Uri.parse(it).host }
         val automatic = !request.hasGesture() && !request.isRedirect
         if (automatic && from != null && !SiteRules.sameSite(from, request.url.host)) {
@@ -73,17 +75,30 @@ class PageClient(
         view: WebView,
         request: WebResourceRequest,
     ): WebResourceResponse? {
-        if (request.isForMainFrame || !events.isBlockingEnabled()) return null
+        if (request.isForMainFrame) return interceptPage(view, request.url.toString())
+        if (!events.isBlockingEnabled()) return null
         val pageHost = mainUrl?.let { Uri.parse(it).host }
         if (!TrackerBlocker.isTracker(request.url.host, pageHost)) return null
         events.onTrackerBlocked()
-        return WebResourceResponse("text/plain", "utf-8", ByteArrayInputStream(ByteArray(0)))
+        return empty()
     }
+
+    /** Menutup jalur yang tidak lewat load(), misalnya mundur dan muat ulang. */
+    private fun interceptPage(view: WebView, url: String): WebResourceResponse? {
+        if (!blocksHttp(url, events.isHttpAllowed())) return null
+        view.post { web.refuseHttp(url) }
+        return empty()
+    }
+
+    private fun empty() =
+        WebResourceResponse("text/plain", "utf-8", ByteArrayInputStream(ByteArray(0)))
 
     override fun onPageStarted(view: WebView, url: String, favicon: Bitmap?) {
         web.prepare(url)
         gate.cancelPrompts()
         events.onPageStarted(url)
+        // Halaman HTTP yang ditahan lewat jalur intercept tetap menampilkan pesannya.
+        web.refuseHttp(url)
     }
 
     override fun doUpdateVisitedHistory(view: WebView, url: String, isReload: Boolean) =

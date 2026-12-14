@@ -8,10 +8,12 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -19,6 +21,9 @@ import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.udyne.browser.data.AppearanceStore
+import com.udyne.browser.data.isDark
+import com.udyne.browser.settings.TAB_GENERAL
 import com.udyne.browser.site.SitePrompts
 import com.udyne.browser.site.SiteViewModel
 import com.udyne.browser.tabs.SwitcherActions
@@ -26,7 +31,8 @@ import com.udyne.browser.tabs.Tab
 import com.udyne.browser.tabs.TabSwitcher
 import com.udyne.browser.ui.theme.PerambanTheme
 
-private const val NO_SETTINGS = -1
+/** Layar penuh di atas tab. */
+enum class Overlay { NONE, SETTINGS, BOOKMARKS, HISTORY, DOWNLOADS }
 
 @Composable
 fun BrowserRoute(viewModel: BrowserViewModel = viewModel()) {
@@ -34,7 +40,11 @@ fun BrowserRoute(viewModel: BrowserViewModel = viewModel()) {
     val tabs by viewModel.tabs.collectAsStateWithLifecycle()
     val activeId by viewModel.activeId.collectAsStateWithLifecycle()
     var switching by rememberSaveable { mutableStateOf(false) }
-    var settingsTab by rememberSaveable { mutableStateOf(NO_SETTINGS) }
+    var overlay by rememberSaveable { mutableStateOf(Overlay.NONE) }
+    var settingsTab by rememberSaveable { mutableStateOf(TAB_GENERAL) }
+    // Bagian yang terbuka di pengaturan bertahan saat pindah ke Riwayat lalu kembali.
+    val saved = rememberSaveableStateHolder()
+    LaunchedEffect(overlay) { if (overlay == Overlay.NONE) saved.removeState("settings") }
     DisposableEffect(viewModel) { onDispose { viewModel.detach() } }
     // null selama sesi dipulihkan.
     val tab = tabs.firstOrNull { it.id == activeId }
@@ -43,7 +53,10 @@ fun BrowserRoute(viewModel: BrowserViewModel = viewModel()) {
         return
     }
     when {
-        settingsTab != NO_SETTINGS -> Settings(viewModel, site, tab, settingsTab) { settingsTab = it }
+        overlay == Overlay.SETTINGS -> saved.SaveableStateProvider("settings") {
+            Settings(viewModel, site, tab, settingsTab, { settingsTab = it }) { overlay = it }
+        }
+        overlay != Overlay.NONE -> ListPage(viewModel, site, tab, overlay) { overlay = it }
         switching -> Switcher(viewModel, tabs, tab) { switching = false }
         else -> TabScreen(
             viewModel, site, tab,
@@ -51,7 +64,10 @@ fun BrowserRoute(viewModel: BrowserViewModel = viewModel()) {
                 viewModel.captureActive()
                 switching = true
             },
-            onSettings = { settingsTab = it },
+            onOpen = {
+                settingsTab = TAB_GENERAL
+                overlay = it
+            },
         )
     }
     SitePrompts(site)
@@ -85,9 +101,11 @@ private fun Switcher(viewModel: BrowserViewModel, tabs: List<Tab>, active: Tab, 
 /** Mode private selalu memakai tampilan gelap, termasuk ikon status bar. */
 @Composable
 fun AppTheme(isPrivate: Boolean, content: @Composable () -> Unit) {
-    val dark = isPrivate || isSystemInDarkTheme()
+    val context = LocalContext.current
+    val appearance by AppearanceStore.of(context).value.collectAsStateWithLifecycle()
+    val dark = isDark(appearance.theme, isSystemInDarkTheme(), isPrivate)
     val view = LocalView.current
-    val window = (LocalContext.current as? Activity)?.window
+    val window = (context as? Activity)?.window
     SideEffect {
         window?.let { WindowCompat.getInsetsController(it, view).isAppearanceLightStatusBars = !dark }
     }

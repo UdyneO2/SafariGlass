@@ -17,15 +17,15 @@ import com.udyne.browser.ui.components.dotPattern
 import com.udyne.browser.ui.theme.barColors
 import com.udyne.browser.ui.theme.fdp
 
-const val TAB_SITE = 0
-const val TAB_DOWNLOADS = 1
-const val TAB_EXPLORE = 2
+const val TAB_GENERAL = 0
+const val TAB_DISPLAY = 1
+const val TAB_ADVANCED = 2
 const val TAB_ABOUT = 3
 
 private val TABS = listOf(
-    BottomTabItem(R.drawable.ic_globe, R.string.tab_site),
-    BottomTabItem(R.drawable.ic_download, R.string.downloads),
-    BottomTabItem(R.drawable.ic_compass, R.string.tab_explore),
+    BottomTabItem(R.drawable.ic_settings, R.string.tab_general),
+    BottomTabItem(R.drawable.ic_text_size, R.string.tab_display),
+    BottomTabItem(R.drawable.ic_shield, R.string.tab_advanced),
     BottomTabItem(R.drawable.ic_info, R.string.tab_about),
 )
 
@@ -33,6 +33,10 @@ private val TABS = listOf(
 @Composable
 fun tabBarSpace() =
     96.fdp + WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+
+@Composable
+fun listBottomSpace() =
+    16.fdp + WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
 
 /** Layar penuh; [content] adalah isi tab yang sedang dipilih. */
 @Composable
@@ -45,19 +49,8 @@ fun SettingsScreen(
     BackHandler(onBack = onClose)
     val backdrop = rememberLayerBackdrop()
     Box(Modifier.fillMaxSize()) {
-        Column(
-            Modifier
-                .fillMaxSize()
-                .layerBackdrop(backdrop)
-                .background(barColors.grouped)
-                .dotPattern()
-                .statusBarsPadding()
-                .imePadding(),
-        ) {
-            Box(Modifier.padding(horizontal = 8.fdp)) {
-                SheetHeader(stringResource(TABS[tab].label), onClose)
-            }
-            Box(Modifier.weight(1f).fillMaxWidth()) { content(tab) }
+        Page(stringResource(TABS[tab].label), onClose, Modifier.layerBackdrop(backdrop)) {
+            content(tab)
         }
         LiquidBottomTabs(
             items = TABS,
@@ -71,5 +64,32 @@ fun SettingsScreen(
                 .widthIn(max = 480.fdp)
                 .fillMaxWidth(),
         )
+    }
+}
+
+/** Layar daftar penuh tanpa kapsul tab: Bookmark, Riwayat, Unduhan. */
+@Composable
+fun ListScreen(title: String, onClose: () -> Unit, content: @Composable () -> Unit) {
+    BackHandler(onBack = onClose)
+    Page(title, onClose, content = content)
+}
+
+@Composable
+private fun Page(
+    title: String,
+    onClose: () -> Unit,
+    modifier: Modifier = Modifier,
+    content: @Composable () -> Unit,
+) {
+    Column(
+        modifier
+            .fillMaxSize()
+            .background(barColors.grouped)
+            .dotPattern()
+            .statusBarsPadding()
+            .imePadding(),
+    ) {
+        Box(Modifier.padding(horizontal = 8.fdp)) { SheetHeader(title, onClose) }
+        Box(Modifier.weight(1f).fillMaxWidth()) { content() }
     }
 }

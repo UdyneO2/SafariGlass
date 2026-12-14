@@ -20,6 +20,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -32,13 +33,18 @@ import com.udyne.browser.ui.components.GroupedCard
 import com.udyne.browser.ui.theme.fdp
 
 @Composable
-fun BookmarkList(start: StartPageViewModel, isPrivate: Boolean, onOpen: (String) -> Unit) {
+fun BookmarkList(
+    start: StartPageViewModel,
+    isPrivate: Boolean,
+    bottomSpace: Dp,
+    onOpen: (String) -> Unit,
+) {
     val bookmarks by start.favorites.collectAsStateWithLifecycle()
     // null: editor tertutup; kosong: bookmark baru.
     var editingUrl by rememberSaveable { mutableStateOf<String?>(null) }
     LazyColumn(
         verticalArrangement = Arrangement.spacedBy(8.fdp),
-        contentPadding = PaddingValues(start = 16.fdp, end = 16.fdp, bottom = tabBarSpace()),
+        contentPadding = PaddingValues(start = 16.fdp, end = 16.fdp, bottom = bottomSpace),
     ) {
         item {
             TextButton(onClick = { editingUrl = "" }) { Text(stringResource(R.string.add)) }
