@@ -17,7 +17,9 @@ import com.udyne.browser.settings.DownloadList
 import com.udyne.browser.settings.GeneralActions
 import com.udyne.browser.settings.GeneralTab
 import com.udyne.browser.settings.HistoryList
+import com.udyne.browser.log.AppLog
 import com.udyne.browser.settings.ListScreen
+import com.udyne.browser.settings.LogList
 import com.udyne.browser.settings.SettingsScreen
 import com.udyne.browser.settings.TAB_ADVANCED
 import com.udyne.browser.settings.TAB_DISPLAY
@@ -68,7 +70,7 @@ fun Settings(
                 TAB_ADVANCED -> AdvancedTab(allowHttp, prefs, viewModel::setBrowsing) {
                     viewModel.setAllowHttp(!allowHttp)
                 }
-                else -> AboutTab()
+                else -> AboutTab { onOverlay(Overlay.LOG) }
             }
         }
     }
@@ -93,15 +95,21 @@ fun ListPage(
     val title = when (page) {
         Overlay.BOOKMARKS -> R.string.bookmarks
         Overlay.HISTORY -> R.string.history
+        Overlay.LOG -> R.string.log
         else -> R.string.downloads
     }
-    // Riwayat dibuka dari Pengaturan, jadi ditutup kembali ke sana.
-    val back = if (page == Overlay.HISTORY) Overlay.SETTINGS else Overlay.NONE
+    // Riwayat dan Log dibuka dari Pengaturan, jadi ditutup kembali ke sana.
+    val fromSettings = page == Overlay.HISTORY || page == Overlay.LOG
+    val back = if (fromSettings) Overlay.SETTINGS else Overlay.NONE
     AppTheme(state.isPrivate) {
         ListScreen(stringResource(title), onClose = { onOverlay(back) }) {
             when (page) {
                 Overlay.BOOKMARKS -> BookmarkList(start, state.isPrivate, listBottomSpace(), open)
                 Overlay.HISTORY -> HistoryList(listBottomSpace(), open)
+                Overlay.LOG -> LogList(listBottomSpace()) {
+                    AppLog.setDeveloper(context, false)
+                    onOverlay(Overlay.SETTINGS)
+                }
                 else -> DownloadList(listBottomSpace())
             }
         }

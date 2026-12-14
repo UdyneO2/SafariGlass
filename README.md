@@ -24,6 +24,8 @@ Browser Android (Jetpack Compose + WebView) dengan UI bergaya Safari. Rencana le
 - Video halaman bisa layar penuh (lanskap, bar sistem disembunyikan, tombol kembali untuk keluar).
 - Tombol kembali: mundur, lalu halaman awal, lalu tekan dua kali untuk keluar. Menu AA punya Layar penuh.
 - Privasi (Jangan lacak, blokir WebRTC lewat skrip), pilihan mesin pencari dan user agent, serta lokasi unduhan.
+- Ikon bookmark bisa diganti teks/emoji atau gambar.
+- Mode dev tersembunyi: ketuk nomor versi 7x di Tentang untuk membuka Log. CI juga membuat APK release (lebih mulus daripada debug).
 - Kode Android dan Compose belum dikompilasi dengan Android SDK. Logika murni sudah diuji di JVM.
 
 ## Catatan

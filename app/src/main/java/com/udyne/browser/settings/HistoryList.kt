@@ -55,7 +55,9 @@ fun HistoryList(bottomSpace: Dp, onOpen: (String) -> Unit) {
         days.forEach { (day, visits) ->
             item(key = "day$day") { DayHeader(day, visits.first().time) }
             items(visits, key = { "${it.time} ${it.url}" }) { entry ->
-                HistoryRow(entry, onOpen) { store.remove(entry) }
+                Box(Modifier.animateItem()) {
+                    HistoryRow(entry, onOpen) { store.remove(entry) }
+                }
             }
         }
         if (entries.isNotEmpty()) {

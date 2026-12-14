@@ -8,6 +8,7 @@ import android.webkit.URLUtil
 import android.webkit.WebSettings
 import androidx.core.content.ContextCompat
 import com.udyne.browser.dns.DnsSwitcher
+import com.udyne.browser.log.AppLog
 import java.io.File
 import java.io.IOException
 import kotlin.concurrent.thread
@@ -207,6 +208,7 @@ class Downloads private constructor(private val context: Context) {
         // Jeda atau batal juga bisa memutus koneksi; itu bukan kegagalan.
         if (job.item.state == DownloadState.RUNNING) {
             job.item = job.item.copy(state = DownloadState.FAILED)
+            if (!job.item.private) AppLog.add("unduhan", "gagal: ${job.item.name}")
         }
     }
 

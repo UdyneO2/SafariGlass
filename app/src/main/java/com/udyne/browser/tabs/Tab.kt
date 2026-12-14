@@ -7,6 +7,7 @@ import com.udyne.browser.browser.BLANK_PAGE
 import com.udyne.browser.browser.BrowserState
 import com.udyne.browser.browser.WebController
 import com.udyne.browser.data.BrowsingPrefs
+import com.udyne.browser.log.AppLog
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
 
@@ -27,6 +28,7 @@ class Tab(
     override fun onPageStarted(url: String) {
         icon.value = null
         val shown = address(url)
+        if (shown.isNotEmpty()) log("halaman", shown)
         // Pratinjau halaman lama tidak mewakili halaman awal.
         if (shown.isEmpty()) thumbnail.value = null
         state.update { it.copy(url = shown, title = "", error = null, barCollapsed = false) }
@@ -52,13 +54,20 @@ class Tab(
 
     override fun onProgress(progress: Int) = state.update { it.copy(progress = progress) }
 
-    override fun onError(url: String, message: String) =
+    override fun onError(url: String, message: String) {
+        log("galat", "$message: $url")
         state.update { it.copy(url = url, error = message, progress = 100) }
+    }
 
     override fun onBarCollapsed(collapsed: Boolean) =
         state.update { it.copy(barCollapsed = collapsed) }
 
     override fun isBlockingEnabled(): Boolean = owner.blockingEnabled
+
+    /** Tab private tidak meninggalkan jejak di log. */
+    override fun log(tag: String, message: String) {
+        if (!isPrivate) AppLog.add(tag, message)
+    }
 
     override fun isHttpAllowed(): Boolean = owner.httpAllowed
 

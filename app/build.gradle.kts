@@ -13,8 +13,20 @@ android {
         minSdk = 26
         targetSdk = 36
         versionCode = 1
-        versionName = "0.1.0"
+        versionName = "1.1.0"
     }
+    buildTypes {
+        // Build debug Compose terasa patah-patah; pakai release untuk dicoba di HP.
+        release {
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
+            // Kunci debug agar APK bisa langsung dipasang; ganti sebelum ke Play Store.
+            signingConfig = signingConfigs.getByName("debug")
+        }
+    }
+    // Lint tidak boleh menggagalkan APK release selama masih tahap uji.
+    lint { checkReleaseBuilds = false }
     buildFeatures { compose = true }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17

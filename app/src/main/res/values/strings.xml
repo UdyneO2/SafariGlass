@@ -130,4 +130,13 @@
     <string name="search_engine">Mesin pencari</string>
     <string name="user_agent">User agent</string>
     <string name="custom">Kustom</string>
+    <string name="icon_text">Teks</string>
+    <string name="icon_picture">Gambar</string>
+    <string name="icon_text_hint">Emoji atau 1–2 huruf</string>
+    <string name="choose_picture">Pilih gambar</string>
+    <string name="log">Log</string>
+    <string name="log_empty">Log masih kosong.</string>
+    <string name="copy_all">Salin semua</string>
+    <string name="disable_developer">Matikan mode dev</string>
+    <string name="developer_on">Mode dev aktif</string>
 </resources>

@@ -131,4 +131,13 @@
     <string name="search_engine">Search engine</string>
     <string name="user_agent">User agent</string>
     <string name="custom">Custom</string>
+    <string name="icon_text">Text</string>
+    <string name="icon_picture">Picture</string>
+    <string name="icon_text_hint">Emoji or 1–2 letters</string>
+    <string name="choose_picture">Choose picture</string>
+    <string name="log">Log</string>
+    <string name="log_empty">The log is empty.</string>
+    <string name="copy_all">Copy all</string>
+    <string name="disable_developer">Turn off developer mode</string>
+    <string name="developer_on">Developer mode is on</string>
 </resources>

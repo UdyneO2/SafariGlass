@@ -16,6 +16,7 @@ import com.udyne.browser.ui.components.IosField
 fun FavoriteEditor(old: Favorite?, onDismiss: () -> Unit, onSave: (Favorite) -> Unit) {
     var title by rememberSaveable { mutableStateOf(old?.title.orEmpty()) }
     var address by rememberSaveable { mutableStateOf(old?.url.orEmpty()) }
+    var icon by rememberSaveable { mutableStateOf(old?.icon.orEmpty()) }
     // Teks yang akan menjadi pencarian tidak diterima sebagai alamat.
     val url = AddressResolver.resolve(address)?.takeUnless(AddressResolver::isSearch)
     val ready = url != null && title.isNotBlank()
@@ -23,10 +24,11 @@ fun FavoriteEditor(old: Favorite?, onDismiss: () -> Unit, onSave: (Favorite) -> 
         title = stringResource(if (old == null) R.string.add_favorite else R.string.edit),
         cancel = DialogButton(stringResource(R.string.cancel), onClick = onDismiss),
         confirm = DialogButton(stringResource(R.string.save), enabled = ready) {
-            url?.let { onSave(Favorite(title.trim(), it)) }
+            url?.let { onSave(Favorite(title.trim(), it, icon)) }
         },
         onDismiss = onDismiss,
     ) {
+        IconPicker(Favorite(title, url.orEmpty(), icon)) { icon = it }
         IosField(title, { title = it }, stringResource(R.string.name))
         IosField(
             value = address,

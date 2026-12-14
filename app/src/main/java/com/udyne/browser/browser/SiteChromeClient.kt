@@ -5,6 +5,7 @@ import android.graphics.Bitmap
 import android.net.Uri
 import android.os.Message
 import android.view.View
+import android.webkit.ConsoleMessage
 import android.webkit.GeolocationPermissions
 import android.webkit.PermissionRequest
 import android.webkit.WebChromeClient
@@ -25,6 +26,12 @@ class SiteChromeClient(
     private val events: BrowserEvents,
     private val gate: SiteGate,
 ) : WebChromeClient() {
+
+    override fun onConsoleMessage(message: ConsoleMessage): Boolean {
+        val source = "${message.sourceId()}:${message.lineNumber()}"
+        events.log("konsol", "${message.messageLevel()} ${message.message()} ($source)")
+        return true
+    }
 
     override fun onProgressChanged(view: WebView, newProgress: Int) {
         events.onProgress(newProgress)

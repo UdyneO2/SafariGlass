@@ -13,6 +13,7 @@ import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.udyne.browser.browser.BrowserRoute
 import com.udyne.browser.data.AppearanceStore
+import com.udyne.browser.log.AppLog
 import com.udyne.browser.data.Orientation
 import com.udyne.browser.data.isDark
 import com.udyne.browser.data.localized
@@ -25,6 +26,7 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        AppLog.install(applicationContext)
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         val store = AppearanceStore.of(this)

@@ -24,7 +24,7 @@ private val LICENSES = listOf(
 )
 
 @Composable
-fun AboutTab() {
+fun AboutTab(onLog: () -> Unit) {
     val context = LocalContext.current
     val version = context.packageManager.getPackageInfo(context.packageName, 0).versionName
     Column(
@@ -36,7 +36,7 @@ fun AboutTab() {
             .padding(start = 16.fdp, end = 16.fdp, bottom = tabBarSpace()),
     ) {
         Text(stringResource(R.string.app_name), style = MaterialTheme.typography.headlineMedium)
-        Text(stringResource(R.string.version, version.orEmpty()))
+        DeveloperEntry(version.orEmpty(), onLog)
         GroupedCard {
             LICENSES.forEachIndexed { index, (name, license) ->
                 if (index > 0) HorizontalDivider(color = barColors.separator)

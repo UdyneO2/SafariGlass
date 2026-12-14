@@ -4,6 +4,8 @@ import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -27,6 +29,7 @@ import com.udyne.browser.download.Downloads
 import com.udyne.browser.download.formatBytes
 import com.udyne.browser.download.label
 import com.udyne.browser.ui.components.GroupedCard
+import com.udyne.browser.ui.components.MOTION_MS
 import com.udyne.browser.ui.theme.fdp
 
 @Composable
@@ -42,7 +45,9 @@ fun DownloadList(bottomSpace: Dp) {
     ) {
         item { FolderRow() }
         if (visible.isEmpty()) item { Text(stringResource(R.string.downloads_empty)) }
-        items(visible, key = { it.id }) { DownloadRow(it, downloads) }
+        items(visible, key = { it.id }) {
+            Box(Modifier.animateItem()) { DownloadRow(it, downloads) }
+        }
     }
 }
 
@@ -58,8 +63,11 @@ private fun DownloadRow(item: DownloadItem, downloads: Downloads) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             if (item.state != DownloadState.DONE && item.total > 0) {
+                val progress by animateFloatAsState(
+                    item.done.toFloat() / item.total, tween(MOTION_MS), label = "progress",
+                )
                 LinearProgressIndicator(
-                    progress = { item.done.toFloat() / item.total },
+                    progress = { progress },
                     modifier = Modifier.fillMaxWidth().padding(top = 8.fdp, end = 8.fdp),
                 )
             }

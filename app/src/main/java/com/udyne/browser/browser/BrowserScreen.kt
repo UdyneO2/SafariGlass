@@ -33,7 +33,7 @@ import com.udyne.browser.tabs.TabSwitcher
 import com.udyne.browser.ui.theme.PerambanTheme
 
 /** Layar penuh di atas tab. */
-enum class Overlay { NONE, SETTINGS, BOOKMARKS, HISTORY, DOWNLOADS }
+enum class Overlay { NONE, SETTINGS, BOOKMARKS, HISTORY, DOWNLOADS, LOG }
 
 @Composable
 fun BrowserRoute(viewModel: BrowserViewModel = viewModel()) {
@@ -53,23 +53,27 @@ fun BrowserRoute(viewModel: BrowserViewModel = viewModel()) {
         Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background))
         return
     }
-    when {
-        overlay == Overlay.SETTINGS -> saved.SaveableStateProvider("settings") {
-            Settings(viewModel, site, tab, settingsTab, { settingsTab = it }) { overlay = it }
+    val screen = Screen(overlay, switching && overlay == Overlay.NONE)
+    ScreenTransition(screen) { shown ->
+        when {
+            shown.overlay == Overlay.SETTINGS -> saved.SaveableStateProvider("settings") {
+                Settings(viewModel, site, tab, settingsTab, { settingsTab = it }) { overlay = it }
+            }
+            shown.overlay != Overlay.NONE ->
+                ListPage(viewModel, site, tab, shown.overlay) { overlay = it }
+            shown.switching -> Switcher(viewModel, tabs, tab) { switching = false }
+            else -> TabScreen(
+                viewModel, site, tab,
+                onShowTabs = {
+                    viewModel.captureActive()
+                    switching = true
+                },
+                onOpen = {
+                    settingsTab = TAB_GENERAL
+                    overlay = it
+                },
+            )
         }
-        overlay != Overlay.NONE -> ListPage(viewModel, site, tab, overlay) { overlay = it }
-        switching -> Switcher(viewModel, tabs, tab) { switching = false }
-        else -> TabScreen(
-            viewModel, site, tab,
-            onShowTabs = {
-                viewModel.captureActive()
-                switching = true
-            },
-            onOpen = {
-                settingsTab = TAB_GENERAL
-                overlay = it
-            },
-        )
     }
     SitePrompts(site)
 }

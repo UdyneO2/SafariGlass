@@ -1,6 +1,7 @@
 package com.udyne.browser.settings
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.runtime.Composable
@@ -10,6 +11,7 @@ import androidx.compose.ui.res.stringResource
 import com.kyant.backdrop.backdrops.layerBackdrop
 import com.kyant.backdrop.backdrops.rememberLayerBackdrop
 import com.udyne.browser.R
+import com.udyne.browser.ui.components.slide
 import com.udyne.browser.start.SheetHeader
 import com.udyne.browser.ui.components.BottomTabItem
 import com.udyne.browser.ui.components.LiquidBottomTabs
@@ -50,7 +52,12 @@ fun SettingsScreen(
     val backdrop = rememberLayerBackdrop()
     Box(Modifier.fillMaxSize()) {
         Page(stringResource(TABS[tab].label), onClose, Modifier.layerBackdrop(backdrop)) {
-            content(tab)
+            // Isi tab bergeser searah perpindahan kapsul.
+            AnimatedContent(
+                targetState = tab,
+                transitionSpec = { slide(forward = targetState > initialState) },
+                label = "settingsTab",
+            ) { content(it) }
         }
         LiquidBottomTabs(
             items = TABS,

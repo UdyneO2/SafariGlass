@@ -27,6 +27,7 @@ class StartPageViewModel(application: Application) : AndroidViewModel(applicatio
 
     /** [old] null berarti menambah. URL yang sama tidak diduplikasi. */
     fun save(old: Favorite?, new: Favorite) = edit { list ->
+        if (old != null && old.icon != new.icon) Icons.delete(getApplication(), old.icon)
         when {
             old != null -> list.map { if (it == old) new else it }
             list.any { it.url == new.url } -> list
@@ -34,7 +35,10 @@ class StartPageViewModel(application: Application) : AndroidViewModel(applicatio
         }
     }
 
-    fun remove(favorite: Favorite) = edit { it - favorite }
+    fun remove(favorite: Favorite) = edit {
+        Icons.delete(getApplication(), favorite.icon)
+        it - favorite
+    }
 
     fun move(favorite: Favorite, offset: Int) = edit { list ->
         val from = list.indexOf(favorite)

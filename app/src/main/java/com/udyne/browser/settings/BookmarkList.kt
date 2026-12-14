@@ -3,7 +3,7 @@ package com.udyne.browser.settings
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -42,6 +42,9 @@ fun BookmarkList(
     val bookmarks by start.favorites.collectAsStateWithLifecycle()
     // null: editor tertutup; kosong: bookmark baru.
     var editingUrl by rememberSaveable { mutableStateOf<String?>(null) }
+    val keys = bookmarks.mapIndexed { index, item ->
+        item.url + "#" + bookmarks.take(index).count { it.url == item.url }
+    }
     LazyColumn(
         verticalArrangement = Arrangement.spacedBy(8.fdp),
         contentPadding = PaddingValues(start = 16.fdp, end = 16.fdp, bottom = bottomSpace),
@@ -50,9 +53,11 @@ fun BookmarkList(
             TextButton(onClick = { editingUrl = "" }) { Text(stringResource(R.string.add)) }
         }
         if (bookmarks.isEmpty()) item { Text(stringResource(R.string.favorites_empty)) }
-        items(bookmarks) { bookmark ->
-            GroupedCard {
-                BookmarkRow(bookmark, isPrivate, onOpen, start) { editingUrl = bookmark.url }
+        itemsIndexed(bookmarks, key = { index, _ -> keys[index] }) { _, bookmark ->
+            Box(Modifier.animateItem()) {
+                GroupedCard {
+                    BookmarkRow(bookmark, isPrivate, onOpen, start) { editingUrl = bookmark.url }
+                }
             }
         }
     }
