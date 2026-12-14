@@ -37,6 +37,7 @@ data class BrowserActions(
     val openSettings: () -> Unit = { },
     val showTabs: () -> Unit = { },
     val showBookmarks: () -> Unit = { },
+    val downloadMany: () -> Unit = { },
     val collapse: () -> Unit,
     val addFavorite: () -> Unit = { },
     val toggleDesktop: () -> Unit,

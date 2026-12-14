@@ -57,6 +57,7 @@ private fun MenuRows(info: MenuInfo, actions: BrowserActions, choose: (() -> Uni
     if (info.hasPage) {
         MenuRow(R.string.add_favorite, R.drawable.ic_star) { choose(actions.addFavorite) }
         MenuRow(R.string.hide_bar, R.drawable.ic_hide_bar) { choose(actions.collapse) }
+        MenuRow(R.string.download_many, R.drawable.ic_download) { choose(actions.downloadMany) }
     }
     MenuRow(R.string.desktop_site, R.drawable.ic_desktop, info.desktop) {
         choose(actions.toggleDesktop)

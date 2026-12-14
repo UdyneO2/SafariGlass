@@ -30,6 +30,7 @@ import com.udyne.browser.ui.theme.fdp
 fun StartPage(
     isPrivate: Boolean,
     onOpen: (String) -> Unit,
+    onShowAll: () -> Unit,
     viewModel: StartPageViewModel = viewModel(),
 ) {
     var customizing by rememberSaveable { mutableStateOf(false) }
@@ -50,7 +51,7 @@ fun StartPage(
                 .padding(horizontal = 16.fdp, vertical = 48.fdp),
         ) {
             if (isPrivate) PrivateNotice()
-            Sections(isPrivate, onOpen, viewModel)
+            Sections(isPrivate, onOpen, onShowAll, viewModel)
             EditButton { customizing = true }
         }
     }
@@ -58,11 +59,16 @@ fun StartPage(
 }
 
 @Composable
-private fun Sections(isPrivate: Boolean, onOpen: (String) -> Unit, viewModel: StartPageViewModel) {
+private fun Sections(
+    isPrivate: Boolean,
+    onOpen: (String) -> Unit,
+    onShowAll: () -> Unit,
+    viewModel: StartPageViewModel,
+) {
     val showFavorites by viewModel.favoritesVisible.collectAsStateWithLifecycle()
     val showPrivacy by viewModel.privacyVisible.collectAsStateWithLifecycle()
     val blocked by viewModel.totalBlocked.collectAsStateWithLifecycle()
-    if (showFavorites) Favorites(isPrivate, onOpen, viewModel)
+    if (showFavorites) Favorites(isPrivate, onOpen, onShowAll, viewModel)
     if (showPrivacy && !isPrivate) PrivacyReport(blocked)
     if (!showFavorites && !showPrivacy) {
         Text(stringResource(R.string.start_empty), textAlign = TextAlign.Center)

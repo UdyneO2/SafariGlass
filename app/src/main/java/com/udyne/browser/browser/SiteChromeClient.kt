@@ -29,9 +29,11 @@ class SiteChromeClient(
     override fun onProgressChanged(view: WebView, newProgress: Int) {
         events.onProgress(newProgress)
         if (newProgress < 100) return
-        // Halaman pendek tidak bisa di-scroll, jadi harus diberi ruang untuk bar.
+        // Halaman pendek tidak bisa di-scroll, jadi bar dikecilkan agar isinya tidak tertutup.
         view.postDelayed(
-            { events.onScrollable(view.canScrollVertically(1) || view.scrollY > 0) },
+            {
+                if (!view.canScrollVertically(1) && view.scrollY == 0) events.onBarCollapsed(true)
+            },
             LAYOUT_SETTLE_MS,
         )
     }

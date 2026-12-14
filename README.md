@@ -13,11 +13,15 @@ Browser Android (Jetpack Compose + WebView) dengan UI bergaya Safari. Rencana le
 - Bar bawah berubah menjadi pill melayang saat halaman di-scroll.
 - Multi-tab, tab private, pratinjau tab; tab biasa dipulihkan saat dibuka lagi.
 - DNS over HTTPS (menu AA, Pengaturan) lewat proxy lokal di dalam aplikasi.
-- Favorit bisa ditambah, diedit, digeser, dihapus; ikon diambil dari situsnya.
-- Tombol buku membuka daftar favorit. Kontrol, dialog, dan warna mengikuti gaya iOS.
+- Bookmark (gabung dengan favorit) bisa ditambah, diedit, digeser, dihapus; 8 pertama tampil di halaman awal.
+- History lokal 90 hari dengan pencarian; tab private tidak dicatat.
+- Unduhan multipart (default 8, maksimal 25 bagian), 3 file bersamaan, jeda/lanjut, unduh banyak, notifikasi. Android 10+ menyimpan ke folder Download; di bawahnya ke folder aplikasi.
+- Pengaturan layar penuh dengan tab liquid glass (library `backdrop`): Situs, Unduhan, Jelajah, About.
+- Login situs tersimpan lewat cookie; kata sandi lewat pengisi otomatis Android.
+- Halaman memenuhi layar; bar melayang di atasnya.
 - Bar bawah berbahan "liquid glass": buram dan bias tepi di atas halaman awal (Android 12+/13+); di atas halaman web warna buram tanpa blur agar WebView tidak berkedip.
 - Video halaman bisa layar penuh (lanskap, bar sistem disembunyikan, tombol kembali untuk keluar).
-- Belum pernah dikompilasi dengan Android SDK. Hanya tes `AddressResolver` yang sudah dijalankan.
+- Fitur history, unduhan, dan tab pengaturan belum dikompilasi dengan Android SDK. Logika mesin unduh, history, DNS, dan alamat sudah diuji di JVM.
 
 ## Catatan
 - HTTP tanpa enkripsi diizinkan agar situs lama bisa dibuka; ikon gembok hanya muncul untuk HTTPS.

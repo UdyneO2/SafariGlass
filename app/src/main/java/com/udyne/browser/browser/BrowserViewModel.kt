@@ -11,6 +11,7 @@ import com.udyne.browser.data.Session
 import com.udyne.browser.data.SettingsRepository
 import com.udyne.browser.dns.DnsChoice
 import com.udyne.browser.dns.DnsSwitcher
+import com.udyne.browser.history.HistoryStore
 import com.udyne.browser.site.SiteGate
 import com.udyne.browser.tabs.PrivateProfile
 import com.udyne.browser.tabs.Tab
@@ -28,6 +29,7 @@ private const val THUMBNAIL_SCALE = 0.33f
 /** Pengelola tab. WebView bertahan di sini saat rotasi layar. */
 class BrowserViewModel(application: Application) : AndroidViewModel(application), TabHost {
     private val settings = SettingsRepository(application)
+    private val history = HistoryStore.of(application)
     private val pendingBlocked = MutableStateFlow(0)
     private val mutableTabs = MutableStateFlow(emptyList<Tab>())
     private val mutableActive = MutableStateFlow(0L)
@@ -145,6 +147,8 @@ class BrowserViewModel(application: Application) : AndroidViewModel(application)
         val session = Session(normal.map { it.state.value.url }, active)
         viewModelScope.launch { settings.setSession(session) }
     }
+
+    override fun onVisit(url: String, title: String) = history.visit(url, title)
 
     override fun onTrackerBlocked() = pendingBlocked.update { it + 1 }
 

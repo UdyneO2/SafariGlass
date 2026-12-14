@@ -22,10 +22,10 @@ fun PageOverlay(
     state: BrowserState,
     editing: Boolean,
     onRetry: () -> Unit,
-    onOpen: (String) -> Unit,
+    actions: BrowserActions,
 ) {
     when {
-        editing || state.url.isEmpty() -> StartPage(state.isPrivate, onOpen)
+        editing || state.url.isEmpty() -> StartPage(state.isPrivate, actions.open, actions.showBookmarks)
         state.error != null -> ErrorPage(state.error, onRetry)
     }
 }

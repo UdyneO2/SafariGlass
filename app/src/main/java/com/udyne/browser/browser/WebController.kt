@@ -1,11 +1,17 @@
 package com.udyne.browser.browser
 
 import android.annotation.SuppressLint
+import android.Manifest
 import android.content.Context
 import android.net.Uri
+import android.os.Build
+import android.view.View
 import android.view.ViewGroup
 import android.webkit.WebSettings
 import android.webkit.WebView
+import com.udyne.browser.R
+import com.udyne.browser.download.Downloads
+import com.udyne.browser.site.AndroidRequest
 import com.udyne.browser.tabs.PrivateProfile
 import com.udyne.browser.site.Policy
 import com.udyne.browser.site.SiteGate
@@ -38,6 +44,9 @@ class WebController(
             ViewGroup.LayoutParams.MATCH_PARENT,
         )
         settings.javaScriptEnabled = true
+        // Pengelola kata sandi Android boleh mengisi dan menyimpan, kecuali di tab private.
+        importantForAutofill = if (isPrivate) View.IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS
+        else View.IMPORTANT_FOR_AUTOFILL_YES
         settings.domStorageEnabled = true
         settings.allowFileAccess = false
         settings.allowContentAccess = false
@@ -53,7 +62,7 @@ class WebController(
         webView.webViewClient = client
         webView.webChromeClient = SiteChromeClient(this, events, gate)
         webView.setOnScrollChangeListener { _, _, y, _, oldY -> onScroll(y - oldY) }
-        webView.setDownloadListener { url, _, _, _, _ -> download(url) }
+        webView.setDownloadListener { url, _, disposition, mime, _ -> download(url, disposition, mime) }
     }
 
     /** Terapkan setelan milik situs tujuan sebelum halamannya dimuat. */
@@ -109,12 +118,40 @@ class WebController(
         webView.destroy()
     }
 
-    private fun download(url: String) {
-        val host = SiteRules.hostKey(webView.url?.let { Uri.parse(it).host }.orEmpty())
-        gate.request(listOf(SitePermission.DOWNLOAD), host, url) { allowed ->
-            if (allowed) context.openExternal(Uri.parse(url))
+    /** Sudah dikonfirmasi pengguna lewat daftar, jadi hanya setelan Blokir yang dihormati. */
+    fun downloadAll(urls: List<String>) {
+        if (urls.isEmpty()) return
+        if (gate.policy(SitePermission.DOWNLOAD, currentHost()) == Policy.BLOCK) {
+            context.toast(R.string.download_blocked)
+            return
+        }
+        withNotifications { urls.forEach { enqueue(it, null, null) } }
+    }
+
+    private fun download(url: String, disposition: String?, mime: String?) {
+        if (!url.startsWith("http")) {
+            context.toast(R.string.download_unsupported)
+            return
+        }
+        gate.request(listOf(SitePermission.DOWNLOAD), currentHost(), url) { allowed ->
+            if (allowed) withNotifications { enqueue(url, disposition, mime) }
         }
     }
+
+    private fun enqueue(url: String, disposition: String?, mime: String?) {
+        Downloads.of(context).enqueue(url, webView.url.orEmpty(), disposition, mime, isPrivate)
+        context.toast(R.string.download_started)
+    }
+
+    /** Unduhan tetap jalan walau izin notifikasi ditolak. */
+    private fun withNotifications(action: () -> Unit) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return action()
+        val names = listOf(Manifest.permission.POST_NOTIFICATIONS)
+        gate.withAndroidPermissions(AndroidRequest(names, anyIsEnough = false) { action() })
+    }
+
+    private fun currentHost() =
+        SiteRules.hostKey(webView.url?.let { Uri.parse(it).host }.orEmpty())
 
     private fun onScroll(delta: Int) {
         if (webView.scrollY == 0) {

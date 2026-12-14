@@ -3,6 +3,7 @@ package com.udyne.browser.start
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -15,16 +16,22 @@ import com.udyne.browser.R
 import com.udyne.browser.ui.theme.fdp
 
 private const val COLUMNS = 4
+private const val SHOWN = 8
 
 /** Ketuk untuk membuka, tahan untuk edit, geser, atau hapus. */
 @Composable
-fun Favorites(isPrivate: Boolean, onOpen: (String) -> Unit, viewModel: StartPageViewModel) {
+fun Favorites(
+    isPrivate: Boolean,
+    onOpen: (String) -> Unit,
+    onShowAll: () -> Unit,
+    viewModel: StartPageViewModel,
+) {
     val favorites by viewModel.favorites.collectAsStateWithLifecycle()
     var editingUrl by rememberSaveable { mutableStateOf<String?>(null) }
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.fdp)) {
         Text(stringResource(R.string.favorites), style = MaterialTheme.typography.titleLarge)
         // null adalah petak tambah.
-        (favorites + null).chunked(COLUMNS).forEach { row ->
+        (favorites.take(SHOWN) + null).chunked(COLUMNS).forEach { row ->
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 row.forEach { favorite ->
                     if (favorite == null) {
@@ -41,6 +48,9 @@ fun Favorites(isPrivate: Boolean, onOpen: (String) -> Unit, viewModel: StartPage
                 }
                 repeat(COLUMNS - row.size) { Spacer(Modifier.width(72.fdp)) }
             }
+        }
+        if (favorites.size > SHOWN) {
+            TextButton(onClick = onShowAll) { Text(stringResource(R.string.show_all)) }
         }
     }
     editingUrl?.let { url ->

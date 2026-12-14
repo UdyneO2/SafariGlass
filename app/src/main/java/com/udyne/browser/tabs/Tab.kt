@@ -24,16 +24,20 @@ class Tab(
 
     override fun onPageStarted(url: String) {
         icon.value = null
-        state.update { it.copy(url = url, title = "", error = null, barCollapsed = false, scrollable = true) }
+        state.update { it.copy(url = url, title = "", error = null, barCollapsed = false) }
         owner.onTabChanged()
     }
 
     override fun onHistory(url: String, canGoBack: Boolean, canGoForward: Boolean) {
         state.update { it.copy(url = url, canGoBack = canGoBack, canGoForward = canGoForward) }
+        if (!isPrivate) owner.onVisit(url, "")
         owner.onTabChanged()
     }
 
-    override fun onTitle(title: String) = state.update { it.copy(title = title) }
+    override fun onTitle(title: String) {
+        state.update { it.copy(title = title) }
+        if (!isPrivate) owner.onVisit(state.value.url, title)
+    }
 
     override fun onIcon(icon: Bitmap) {
         this.icon.value = icon
@@ -43,9 +47,6 @@ class Tab(
 
     override fun onError(url: String, message: String) =
         state.update { it.copy(url = url, error = message, progress = 100) }
-
-    override fun onScrollable(scrollable: Boolean) =
-        state.update { it.copy(scrollable = scrollable) }
 
     override fun onBarCollapsed(collapsed: Boolean) =
         state.update { it.copy(barCollapsed = collapsed) }
@@ -62,5 +63,6 @@ interface TabHost {
     val blockingEnabled: Boolean
     fun onTrackerBlocked()
     fun onTabChanged()
+    fun onVisit(url: String, title: String)
     fun openTab(isPrivate: Boolean, url: String)
 }

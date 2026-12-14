@@ -2,7 +2,6 @@ package com.udyne.browser.browser
 
 import android.content.Context
 import android.content.Intent
-import android.net.Uri
 import android.view.ViewGroup
 import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.Composable
@@ -18,30 +17,34 @@ import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.udyne.browser.site.SiteRules
-import com.udyne.browser.site.SiteSettingsSheet
+import com.udyne.browser.download.BatchDialog
+import com.udyne.browser.download.fileLinks
+import com.udyne.browser.settings.TAB_EXPLORE
+import com.udyne.browser.settings.TAB_SITE
 import com.udyne.browser.site.SiteViewModel
-import com.udyne.browser.start.BookmarksSheet
 import com.udyne.browser.start.Favorite
 import com.udyne.browser.start.StartPageViewModel
 import com.udyne.browser.tabs.Tab
 
 @Composable
-fun TabScreen(viewModel: BrowserViewModel, site: SiteViewModel, tab: Tab, onShowTabs: () -> Unit) {
+fun TabScreen(
+    viewModel: BrowserViewModel,
+    site: SiteViewModel,
+    tab: Tab,
+    onShowTabs: () -> Unit,
+    onSettings: (Int) -> Unit,
+) {
     val state by tab.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val web = remember(tab.id, context) { viewModel.web(tab, context, site) }
-    val desktop by site.desktopMode.collectAsStateWithLifecycle()
-    val blocking by viewModel.blocking.collectAsStateWithLifecycle()
-    val zoom by viewModel.textZoom.collectAsStateWithLifecycle()
-    var settingsOpen by rememberSaveable { mutableStateOf(false) }
-    var bookmarksOpen by rememberSaveable { mutableStateOf(false) }
+    val menu = menuInfo(viewModel, site, state.url)
+    var links by remember(tab.id) { mutableStateOf<List<String>?>(null) }
     var editing by rememberSaveable(tab.id) { mutableStateOf(false) }
     var draft by rememberSaveable(tab.id, stateSaver = TextFieldValue.Saver) {
         mutableStateOf(TextFieldValue())
     }
-    LaunchedEffect(web, zoom) { web.setTextZoom(zoom) }
-    LaunchedEffect(web, desktop) { web.setDesktopMode(desktop) }
+    LaunchedEffect(web, menu.textZoom) { web.setTextZoom(menu.textZoom) }
+    LaunchedEffect(web, menu.desktop) { web.setDesktopMode(menu.desktop) }
     BackHandler(enabled = editing || state.canGoBack) {
         if (editing) editing = false else web.goBack()
     }
@@ -59,19 +62,34 @@ fun TabScreen(viewModel: BrowserViewModel, site: SiteViewModel, tab: Tab, onShow
         draftChange = { draft = it },
         submit = { AddressResolver.resolve(draft.text)?.let(navigate) ?: run { editing = false } },
         cancel = { editing = false },
-        openSettings = { settingsOpen = true },
+        openSettings = { onSettings(TAB_SITE) },
+        downloadMany = { web.webView.fileLinks { links = it } },
         showTabs = onShowTabs,
-        showBookmarks = { bookmarksOpen = true },
+        showBookmarks = { onSettings(TAB_EXPLORE) },
         addFavorite = {
             val name = state.title.ifBlank { AddressResolver.displayHost(state.url) }
             start.save(null, Favorite(name, state.url))
         },
     )
-    val menu = MenuInfo(state.url.isNotEmpty(), zoom, desktop, blocking)
     AppTheme(state.isPrivate) {
         key(tab.id) { BrowserScreen(state, editing, draft, menu, actions, web) }
-        if (settingsOpen) Settings(viewModel, site, web, state.url) { settingsOpen = false }
-        if (bookmarksOpen) Bookmarks(start, state.isPrivate, navigate) { bookmarksOpen = false }
+        links?.let { BatchPrompt(it, web) { links = null } }
+    }
+}
+
+@Composable
+private fun menuInfo(viewModel: BrowserViewModel, site: SiteViewModel, url: String): MenuInfo {
+    val desktop by site.desktopMode.collectAsStateWithLifecycle()
+    val blocking by viewModel.blocking.collectAsStateWithLifecycle()
+    val zoom by viewModel.textZoom.collectAsStateWithLifecycle()
+    return MenuInfo(url.isNotEmpty(), zoom, desktop, blocking)
+}
+
+@Composable
+private fun BatchPrompt(links: List<String>, web: WebController, onClose: () -> Unit) {
+    BatchDialog(links, onDismiss = onClose) {
+        web.downloadAll(it)
+        onClose()
     }
 }
 
@@ -98,33 +116,6 @@ private fun tabActions(
     open = navigate,
     toggleDesktop = { site.setDesktopMode(!site.desktopMode.value) },
 )
-
-@Composable
-private fun Bookmarks(
-    start: StartPageViewModel,
-    isPrivate: Boolean,
-    navigate: (String) -> Unit,
-    onClose: () -> Unit,
-) {
-    val open: (String) -> Unit = {
-        navigate(it)
-        onClose()
-    }
-    BookmarksSheet(start, isPrivate, open, onClose)
-}
-
-@Composable
-private fun Settings(
-    viewModel: BrowserViewModel,
-    site: SiteViewModel,
-    web: WebController,
-    url: String,
-    onClose: () -> Unit,
-) {
-    val dns by viewModel.dns.collectAsStateWithLifecycle()
-    val host = Uri.parse(url).host?.let(SiteRules::hostKey)
-    SiteSettingsSheet(site, host, dns, viewModel::setDns, web::reload, onClose)
-}
 
 /** WebView milik tab bisa masih menempel pada induk lama setelah pindah layar. */
 fun WebController.detachedView() = webView.also { (it.parent as? ViewGroup)?.removeView(it) }

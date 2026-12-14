@@ -36,5 +36,6 @@ dependencies {
     implementation(libs.datastore.preferences)
     implementation(libs.webkit)
     implementation(libs.core.ktx)
+    implementation(libs.backdrop)
     testImplementation(libs.junit)
 }

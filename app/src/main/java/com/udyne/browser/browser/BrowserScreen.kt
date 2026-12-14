@@ -26,12 +26,15 @@ import com.udyne.browser.tabs.Tab
 import com.udyne.browser.tabs.TabSwitcher
 import com.udyne.browser.ui.theme.PerambanTheme
 
+private const val NO_SETTINGS = -1
+
 @Composable
 fun BrowserRoute(viewModel: BrowserViewModel = viewModel()) {
     val site: SiteViewModel = viewModel()
     val tabs by viewModel.tabs.collectAsStateWithLifecycle()
     val activeId by viewModel.activeId.collectAsStateWithLifecycle()
     var switching by rememberSaveable { mutableStateOf(false) }
+    var settingsTab by rememberSaveable { mutableStateOf(NO_SETTINGS) }
     DisposableEffect(viewModel) { onDispose { viewModel.detach() } }
     // null selama sesi dipulihkan.
     val tab = tabs.firstOrNull { it.id == activeId }
@@ -39,13 +42,17 @@ fun BrowserRoute(viewModel: BrowserViewModel = viewModel()) {
         Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background))
         return
     }
-    if (switching) {
-        Switcher(viewModel, tabs, tab) { switching = false }
-    } else {
-        TabScreen(viewModel, site, tab) {
-            viewModel.captureActive()
-            switching = true
-        }
+    when {
+        settingsTab != NO_SETTINGS -> Settings(viewModel, site, tab, settingsTab) { settingsTab = it }
+        switching -> Switcher(viewModel, tabs, tab) { switching = false }
+        else -> TabScreen(
+            viewModel, site, tab,
+            onShowTabs = {
+                viewModel.captureActive()
+                switching = true
+            },
+            onSettings = { settingsTab = it },
+        )
     }
     SitePrompts(site)
 }
