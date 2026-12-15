@@ -32,7 +32,6 @@ fun StartPage(
     viewModel: StartPageViewModel = viewModel(),
 ) {
     var customizing by rememberSaveable { mutableStateOf(false) }
-    HomeBackdrop(Modifier.fillMaxSize())
     Box(
         contentAlignment = Alignment.TopCenter,
         modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()),

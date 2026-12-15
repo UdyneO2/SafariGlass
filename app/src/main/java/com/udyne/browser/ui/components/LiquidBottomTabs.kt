@@ -83,7 +83,7 @@ fun LiquidBottomTabs(
     LaunchedEffect(selected) { motion.glideTo(selected.toFloat()) }
     BoxWithConstraints(
         modifier
-            .height(64.fdp)
+            .height(54.fdp)
             .glassContainer(backdrop)
             .padding(4.fdp)
             .tabGestures(items.size, motion, scope) { select(it) },

@@ -1,6 +1,7 @@
 package com.udyne.browser
 
 import android.content.Context
+import android.content.Intent
 import android.content.pm.ActivityInfo
 import android.os.Bundle
 import android.webkit.CookieManager
@@ -12,6 +13,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.udyne.browser.browser.BrowserRoute
+import com.udyne.browser.browser.IncomingLinks
 import com.udyne.browser.data.AppearanceStore
 import com.udyne.browser.log.AppLog
 import com.udyne.browser.data.Orientation
@@ -29,6 +31,7 @@ class MainActivity : ComponentActivity() {
         AppLog.install(applicationContext)
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
+        IncomingLinks.accept(intent)
         val store = AppearanceStore.of(this)
         setContent {
             val appearance by store.value.collectAsStateWithLifecycle()
@@ -39,6 +42,11 @@ class MainActivity : ComponentActivity() {
             val dark = isDark(appearance.theme, isSystemInDarkTheme(), false)
             PerambanTheme(dark, appearance.textScale / 100f) { BrowserRoute() }
         }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        IncomingLinks.accept(intent)
     }
 
     override fun onStop() {

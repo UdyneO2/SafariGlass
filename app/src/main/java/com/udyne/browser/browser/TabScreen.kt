@@ -1,9 +1,19 @@
 package com.udyne.browser.browser
 
 import android.content.Context
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.content.Intent
+import android.net.Uri
 import android.view.ViewGroup
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import com.udyne.browser.accounts.Account
+import com.udyne.browser.accounts.AccountStore
+import com.udyne.browser.accounts.Autofill
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
@@ -22,6 +32,8 @@ import com.udyne.browser.download.BatchDialog
 import com.udyne.browser.download.fileLinks
 import com.udyne.browser.player.playExternally
 import com.udyne.browser.saved.SavedPages
+import com.udyne.browser.site.DesktopSites
+import com.udyne.browser.site.SiteRules
 import com.udyne.browser.site.SiteViewModel
 import com.udyne.browser.start.Favorite
 import com.udyne.browser.start.StartPageViewModel
@@ -38,12 +50,11 @@ fun TabScreen(
     val state by tab.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val web = remember(tab.id, context) { viewModel.web(tab, context, site) }
-    val menu = menuInfo(viewModel, site, state.url)
+    val menu = menuInfo(viewModel, context, state.url)
     val prefs by viewModel.browsingPrefs.collectAsStateWithLifecycle()
     val ui = rememberTabUi(tab.id)
     val immersive = ui.fullscreen && state.url.isNotEmpty()
     LaunchedEffect(web, menu.textZoom) { web.setTextZoom(menu.textZoom) }
-    LaunchedEffect(web, menu.desktop) { web.setDesktopMode(menu.desktop) }
     LaunchedEffect(web, prefs) { web.applyBrowsing() }
     ImmersiveBars(immersive)
     BrowserBack(web, state, ui.editing, immersive, { ui.editing = false }) { ui.fullscreen = false }
@@ -54,6 +65,7 @@ fun TabScreen(
         ui.editing = false
     }
     val base = tabActions(viewModel, site, tab, web, context, navigate)
+    val unlock = rememberDeviceLock()
     val actions = screenActions(base, ui, tab, context, navigate, prefs.engine, onOpen).copy(
         showTabs = onShowTabs,
         downloadMany = { web.webView.fileLinks { ui.links = it } },
@@ -61,6 +73,22 @@ fun TabScreen(
         home = { web.goHome() },
         savePage = { savePage(context, web, state.url, state.title) },
         playExternal = { web.webView.playExternally(prefs.player) },
+        findInPage = { ui.finding = true },
+        reader = {
+            web.webView.toggleReader { found ->
+                if (!found) context.toast(R.string.reader_unavailable)
+            }
+        },
+        fillAccount = {
+            unlock {
+                val matches = Autofill.matching(AccountStore.of(context).accounts.value, state.url)
+                when {
+                    matches.isEmpty() -> context.toast(R.string.no_matching_account)
+                    matches.size == 1 -> fill(context, web, matches.first())
+                    else -> ui.choosing = matches
+                }
+            }
+        },
         addFavorite = {
             val name = state.title.ifBlank { AddressResolver.displayHost(state.url) }
             start.save(null, Favorite(name, state.url))
@@ -68,9 +96,57 @@ fun TabScreen(
     )
     AppTheme(state.isPrivate) {
         val shown = if (immersive) state.copy(barCollapsed = true) else state
-        key(tab.id) { BrowserScreen(shown, ui.editing, ui.draft, menu, actions, web, immersive) }
+        Box {
+            key(tab.id) { BrowserScreen(shown, ui.editing, ui.draft, menu, actions, web, immersive) }
+            if (ui.finding) FindBar(web, { ui.finding = false }, Modifier.statusBarsPadding())
+        }
         ui.links?.let { BatchPrompt(it, web) { ui.links = null } }
+        ui.choosing?.let { accounts ->
+            ChoiceDialog(
+                stringResource(R.string.fill_account),
+                accounts.map { ChoiceItem(it.user) { fill(context, web, it) } },
+            ) { ui.choosing = null }
+        }
+        val target by web.pressed.collectAsStateWithLifecycle()
+        target?.let { PressMenu(it, state.isPrivate, viewModel, web, context) { web.pressed.value = null } }
     }
+}
+
+private fun fill(context: Context, web: WebController, account: Account) {
+    web.webView.fillLogin(account.user, account.password) { done ->
+        if (!done) context.toast(R.string.no_login_form)
+    }
+}
+
+@Composable
+private fun PressMenu(
+    target: PressTarget,
+    isPrivate: Boolean,
+    viewModel: BrowserViewModel,
+    web: WebController,
+    context: Context,
+    onDismiss: () -> Unit,
+) {
+    val link = target.link
+    val image = target.image
+    val items = buildList {
+        if (link != null) {
+            add(ChoiceItem(stringResource(R.string.open_new_tab)) { viewModel.openTab(isPrivate, link) })
+            add(ChoiceItem(stringResource(R.string.copy_link)) { copyText(context, link) })
+            add(ChoiceItem(stringResource(R.string.share_link)) { shareUrl(context, link) })
+        }
+        if (image != null) {
+            add(ChoiceItem(stringResource(R.string.save_image)) { web.downloadFile(image) })
+            add(ChoiceItem(stringResource(R.string.copy_image_link)) { copyText(context, image) })
+        }
+    }
+    ChoiceDialog(link ?: image.orEmpty(), items, onDismiss)
+}
+
+private fun copyText(context: Context, text: String) {
+    val clipboard = context.getSystemService(ClipboardManager::class.java)
+    clipboard?.setPrimaryClip(ClipData.newPlainText(null, text))
+    context.toast(R.string.link_copied)
 }
 
 private fun savePage(context: Context, web: WebController, url: String, title: String) {
@@ -87,11 +163,15 @@ private class TabUi(
     draft: MutableState<TextFieldValue>,
     fullscreen: MutableState<Boolean>,
     links: MutableState<List<String>?>,
+    finding: MutableState<Boolean>,
+    choosing: MutableState<List<Account>?>,
 ) {
     var editing by editing
     var draft by draft
     var fullscreen by fullscreen
     var links by links
+    var finding by finding
+    var choosing by choosing
 }
 
 @Composable
@@ -102,7 +182,9 @@ private fun rememberTabUi(id: Long): TabUi {
     }
     val fullscreen = rememberSaveable(id) { mutableStateOf(false) }
     val links = remember(id) { mutableStateOf<List<String>?>(null) }
-    return remember(id) { TabUi(editing, draft, fullscreen, links) }
+    val finding = remember(id) { mutableStateOf(false) }
+    val choosing = remember(id) { mutableStateOf<List<Account>?>(null) }
+    return remember(id) { TabUi(editing, draft, fullscreen, links, finding, choosing) }
 }
 
 private fun screenActions(
@@ -138,8 +220,9 @@ private fun screenActions(
 )
 
 @Composable
-private fun menuInfo(viewModel: BrowserViewModel, site: SiteViewModel, url: String): MenuInfo {
-    val desktop by site.desktopMode.collectAsStateWithLifecycle()
+private fun menuInfo(viewModel: BrowserViewModel, context: Context, url: String): MenuInfo {
+    val sites by DesktopSites.of(context).sites.collectAsStateWithLifecycle()
+    val desktop = hostOf(url)?.let { SiteRules.hostKey(it) in sites } ?: false
     val blocking by viewModel.blocking.collectAsStateWithLifecycle()
     val zoom by viewModel.textZoom.collectAsStateWithLifecycle()
     return MenuInfo(url.isNotEmpty(), zoom, desktop, blocking)
@@ -172,8 +255,15 @@ private fun tabActions(
         web.reload()
     },
     open = navigate,
-    toggleDesktop = { site.setDesktopMode(!site.desktopMode.value) },
+    toggleDesktop = {
+        hostOf(tab.state.value.url)?.let {
+            DesktopSites.of(context).toggle(it)
+            web.reload()
+        }
+    },
 )
+
+private fun hostOf(url: String): String? = Uri.parse(url).host
 
 /** WebView milik tab bisa masih menempel pada induk lama setelah pindah layar. */
 fun WebController.detachedView() = webView.also { (it.parent as? ViewGroup)?.removeView(it) }

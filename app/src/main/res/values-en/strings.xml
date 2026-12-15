@@ -39,7 +39,7 @@
     <string name="permission_download">Downloads</string>
     <string name="desktop_site">Request desktop site</string>
     <string name="clear_data">Clear browsing data</string>
-    <string name="clear_data_body">The selected data is deleted permanently. Clearing cookies signs you out of sites; Everything also resets site permissions.</string>
+    <string name="clear_data_body">The selected data is deleted permanently. Clearing cookies signs you out of sites. Everything also resets site permissions.</string>
     <string name="delete">Delete</string>
     <string name="redirect_blocked">Redirect blocked</string>
     <string name="popup_blocked">Pop-up blocked</string>
@@ -61,8 +61,8 @@
     <string name="tab_count">%1$d Tabs</string>
     <string name="done">Done</string>
     <string name="private_title">Private Browsing</string>
-    <string name="private_body">Pages in private tabs are not saved. Their cookies and storage are kept apart and deleted when the last private tab is closed. Websites and your network can still see your activity.</string>
-    <string name="private_body_shared">Pages in private tabs are not restored, but the WebView on this phone cannot separate cookies. Update Android System WebView for full separation.</string>
+    <string name="private_body">Pages in private tabs are not saved. Their cookies and storage are kept apart and deleted when the last private tab closes. Websites and your network can still see what you do.</string>
+    <string name="private_body_shared">Private tabs are not restored when the app reopens. The WebView on this phone also cannot separate cookies, so update Android System WebView.</string>
     <string name="dns_custom">DNS over HTTPS URL</string>
     <string name="dns_use">Use</string>
     <string name="dns_unsupported">The WebView on this phone does not support DNS switching.</string>
@@ -97,8 +97,8 @@
     <string name="move_down">Move down</string>
     <string name="version">Version %1$s</string>
     <string name="show_all">Show all</string>
-    <string name="http_blocked">This page uses insecure HTTP. Allow it in Settings &gt; Advanced.</string>
-    <string name="tab_general">Main</string>
+    <string name="http_blocked">This page uses HTTP, which is not encrypted. Turn it on in Settings &gt; Engine to open it.</string>
+    <string name="tab_general">General</string>
     <string name="tab_display">Display</string>
     <string name="tab_advanced">Engine</string>
     <string name="section_site">Site</string>
@@ -117,7 +117,7 @@
     <string name="portrait">Portrait</string>
     <string name="landscape">Landscape</string>
     <string name="allow_http">Allow HTTP</string>
-    <string name="allow_http_risk">HTTP pages are not encrypted. People on the same network can read or change them.</string>
+    <string name="allow_http_risk">HTTP pages are not encrypted, so anyone on the same network can read or change them.</string>
     <string name="download_folder">Download location</string>
     <string name="default_folder">Download folder (default)</string>
     <string name="fullscreen">Full screen</string>
@@ -126,7 +126,7 @@
     <string name="section_privacy">Privacy</string>
     <string name="do_not_track">Do Not Track</string>
     <string name="block_webrtc">Block WebRTC</string>
-    <string name="privacy_note">Do Not Track is only a request; sites may ignore it. Blocking WebRTC breaks video calls on the web.</string>
+    <string name="privacy_note">Sites may ignore a Do Not Track request. Blocking WebRTC also breaks video calls on the web.</string>
     <string name="privacy_unsupported">The WebView on this phone cannot block WebRTC. Update Android System WebView.</string>
     <string name="search_engine">Search engine</string>
     <string name="user_agent">User agent</string>
@@ -150,12 +150,12 @@
     <string name="external_player">Play in another app</string>
     <string name="external_player_heading">External video player</string>
     <string name="always_ask">Always ask</string>
-    <string name="external_player_note">Used by the AA menu. YouTube, streaming sites (blob) and videos inside frames cannot be sent.</string>
+    <string name="external_player_note">Used by the AA menu. YouTube, streaming sites (blob), and videos inside frames cannot be sent.</string>
     <string name="no_video">No video that can be sent to another app</string>
     <string name="accounts">Saved accounts</string>
     <string name="account">Account</string>
     <string name="accounts_empty">No accounts yet.</string>
-    <string name="accounts_note">Encrypted on this phone. Not filled into pages automatically; copy the password and paste it. Anyone holding the unlocked phone can see them.</string>
+    <string name="accounts_note">Encrypted on this phone. Use AA &gt; Fill in account to fill a login form; the device lock is asked first. Anyone holding the unlocked phone can see these accounts.</string>
     <string name="username">Username</string>
     <string name="password">Password</string>
     <string name="copy_password">Copy password</string>
@@ -164,7 +164,7 @@
     <string name="export_accounts">Export</string>
     <string name="import_accounts">Import</string>
     <string name="passphrase">Passphrase</string>
-    <string name="passphrase_body">The passphrase locks the export file (at least %1$d characters). If you forget it, the file cannot be opened.</string>
+    <string name="passphrase_body">The passphrase locks the export file (at least %1$d characters). The file cannot be opened if the passphrase is lost.</string>
     <string name="save_ok">Continue</string>
     <string name="export_done">Accounts exported</string>
     <string name="export_failed">Export failed</string>
@@ -197,9 +197,40 @@
     <string name="userscript">Userscript</string>
     <string name="userscripts">Userscripts</string>
     <string name="manage">Manage</string>
-    <string name="scripts_summary">Your own JavaScript that runs on matching sites after the page has loaded.</string>
+    <string name="scripts_summary">Your own JavaScript, run on matching sites after the page finishes loading.</string>
     <string name="scripts_empty">No scripts yet.</string>
-    <string name="scripts_note">Paste the full code, including the // ==UserScript== header with @name and @match; name and pattern fill in automatically. GM_* functions are not supported. Scripts run with full page access: only install ones you trust.</string>
+    <string name="scripts_note">Paste the full code with a // ==UserScript== header that has @name and @match; the name and patterns fill in by themselves. GM_addStyle, GM_getValue, GM_setValue, and GM_log are available, GM_xmlhttpRequest is not. Scripts have full access to the page, so install only ones you trust. Tapping a .user.js link, for example on Greasy Fork, opens the install dialog directly.</string>
     <string name="script_match_hint">Pattern, e.g. https://*.example.com/*</string>
     <string name="script_code">JavaScript code</string>
+    <string name="tab_more">More</string>
+    <string name="default_browser">Default browser</string>
+    <string name="default_browser_note">Make Peramban your default browser so links from other apps open here.</string>
+    <string name="open_system_settings">Open system settings</string>
+    <string name="script_install_title">Install userscript</string>
+    <string name="script_install">Install</string>
+    <string name="script_fetching">Fetching the script...</string>
+    <string name="script_fetch_failed">Could not fetch the script. Check your connection and try again.</string>
+    <string name="script_no_match">This script has no @match or @include, so it does not say which sites to run on.</string>
+    <string name="script_gm_note">This script uses GM_xmlhttpRequest, which is not supported, so some features may not work.</string>
+    <string name="script_installed">Userscript installed</string>
+    <string name="close_all">Close all</string>
+    <string name="close_all_title">Close all tabs?</string>
+    <string name="close_all_note">Every tab in this mode will be closed.</string>
+    <string name="find_in_page">Find on page</string>
+    <string name="find_hint">Find</string>
+    <string name="find_previous">Previous</string>
+    <string name="find_next">Next</string>
+    <string name="reader_mode">Reader mode</string>
+    <string name="reader_unavailable">This page has no article to show in reader mode</string>
+    <string name="fill_account">Fill in account</string>
+    <string name="unlock_accounts">Unlock to use a saved account</string>
+    <string name="no_matching_account">No saved account for this site</string>
+    <string name="no_login_form">No login form on this page</string>
+    <string name="open_new_tab">Open in new tab</string>
+    <string name="copy_link">Copy link</string>
+    <string name="share_link">Share link</string>
+    <string name="save_image">Save image</string>
+    <string name="copy_image_link">Copy image link</string>
+    <string name="link_copied">Copied</string>
+    <string name="open_saved_page">Open saved page</string>
 </resources>

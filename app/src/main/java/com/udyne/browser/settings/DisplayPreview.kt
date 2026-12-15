@@ -70,8 +70,12 @@ private fun HomePreview(appearance: Appearance) {
             Box(Modifier.fillMaxWidth().height(22.fdp).background(barColors.glass, RoundedCornerShape(8.fdp)))
             Box(Modifier.size(width = 44.fdp, height = 14.fdp).background(barColors.pill, CircleShape))
         }
-        if (!appearance.top) AddressPill(Modifier.fillMaxWidth())
-        MiniToolbar(appearance)
+        if (appearance.barPosition == BarPosition.COMPACT) {
+            MiniCompact()
+        } else {
+            if (!appearance.top) AddressPill(Modifier.fillMaxWidth())
+            MiniToolbar(appearance)
+        }
     }
 }
 
@@ -122,4 +126,18 @@ private fun MiniToolbar(appearance: Appearance) {
 private fun Tile() {
     val shape = RoundedCornerShape(7.fdp)
     Box(Modifier.size(26.fdp).background(barColors.glass, shape).border(1.fdp, barColors.glassBorder, shape))
+}
+
+/** Aa, pill, muat ulang: dua tombol bulat mengapit pill alamat. */
+@Composable
+private fun MiniCompact() {
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(6.fdp),
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Box(Modifier.size(24.fdp).background(barColors.glass, CircleShape).border(1.fdp, barColors.glassBorder, CircleShape))
+        AddressPill(Modifier.weight(1f))
+        Box(Modifier.size(24.fdp).background(barColors.glass, CircleShape).border(1.fdp, barColors.glassBorder, CircleShape))
+    }
 }

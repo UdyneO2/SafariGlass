@@ -19,6 +19,8 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.sp
 import com.udyne.browser.R
+import com.udyne.browser.data.BarPosition
+import com.udyne.browser.ui.components.rememberAppearance
 import com.udyne.browser.ui.theme.barColors
 import com.udyne.browser.ui.theme.fdp
 
@@ -54,6 +56,12 @@ fun PageMenu(info: MenuInfo, actions: BrowserActions) {
 
 @Composable
 private fun MenuRows(info: MenuInfo, actions: BrowserActions, choose: (() -> Unit) -> Unit) {
+    // Gaya Ringkas tidak punya toolbar, jadi tombolnya pindah ke sini.
+    if (rememberAppearance().barPosition == BarPosition.COMPACT) {
+        MenuRow(R.string.tabs, R.drawable.ic_tabs) { choose(actions.showTabs) }
+        MenuRow(R.string.new_tab, R.drawable.ic_plus) { choose(actions.newTab) }
+        if (info.hasPage) MenuRow(R.string.share, R.drawable.ic_share) { choose(actions.share) }
+    }
     if (info.hasPage) {
         MenuRow(R.string.add_favorite, R.drawable.ic_star) { choose(actions.addFavorite) }
         MenuRow(R.string.fullscreen, R.drawable.ic_hide_bar) { choose(actions.collapse) }
@@ -64,6 +72,9 @@ private fun MenuRows(info: MenuInfo, actions: BrowserActions, choose: (() -> Uni
         MenuRow(R.string.download_many, R.drawable.ic_download) { choose(actions.downloadMany) }
         MenuRow(R.string.save_page, R.drawable.ic_download) { choose(actions.savePage) }
         MenuRow(R.string.external_player, R.drawable.ic_share) { choose(actions.playExternal) }
+        MenuRow(R.string.find_in_page, R.drawable.ic_search) { choose(actions.findInPage) }
+        MenuRow(R.string.reader_mode, R.drawable.ic_bookmarks) { choose(actions.reader) }
+        MenuRow(R.string.fill_account, R.drawable.ic_lock) { choose(actions.fillAccount) }
     }
     MenuRow(R.string.desktop_site, R.drawable.ic_desktop, info.desktop) {
         choose(actions.toggleDesktop)

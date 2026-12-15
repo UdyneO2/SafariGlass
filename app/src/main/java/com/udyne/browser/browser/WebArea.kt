@@ -1,6 +1,8 @@
 package com.udyne.browser.browser
 
+import android.content.Context
 import androidx.compose.foundation.background
+import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -15,6 +17,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.viewinterop.AndroidView
 import com.udyne.browser.data.BarPosition
+import com.udyne.browser.start.HomeBackdrop
 import com.udyne.browser.ui.components.LocalBackdrop
 import com.udyne.browser.ui.components.rememberAppearance
 import com.udyne.browser.ui.theme.fdp
@@ -45,11 +48,14 @@ fun BrowserScreen(
         // Halaman mulai di bawah status bar; insetnya nol saat layar penuh.
         val below = Modifier.fillMaxSize().statusBarsPadding().padding(top = topSpace)
         val page = if (editing) below else below.imePadding()
-        AndroidView(factory = { web.detachedView() }, modifier = page)
+        AndroidView(factory = { refreshable(it, web) }, modifier = page)
         // Hanya konten Compose yang direkam untuk kaca; merekam WebView membuatnya berkedip.
         if (!showsPage) {
             val bottom = with(LocalDensity.current) { barHeight.toDp() }
-            Box(Modifier.fillMaxSize().backdropSource(backdrop).background(background)) {
+            Box(Modifier.fillMaxSize().backdropSource(backdrop)) {
+                // Latar menutup seluruh layar, termasuk di balik status bar dan bilah.
+                if (state.url.isEmpty() || editing) HomeBackdrop(Modifier.fillMaxSize())
+                else Box(Modifier.fillMaxSize().background(background))
                 val content = Modifier.fillMaxSize().statusBarsPadding()
                 Box(content.padding(top = topSpace, bottom = bottom)) {
                     PageOverlay(state, editing, { web.load(state.url) }, actions)
@@ -68,5 +74,15 @@ fun BrowserScreen(
                 )
             }
         }
+    }
+}
+
+/** Tarik ke bawah untuk memuat ulang; aktif hanya saat halaman berada di paling atas. */
+private fun refreshable(context: Context, web: WebController) = SwipeRefreshLayout(context).apply {
+    addView(web.detachedView())
+    setOnChildScrollUpCallback { _, _ -> web.webView.scrollY > 0 }
+    setOnRefreshListener {
+        web.reload()
+        isRefreshing = false
     }
 }

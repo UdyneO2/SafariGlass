@@ -33,6 +33,17 @@ Browser Android (Jetpack Compose + WebView) dengan UI bergaya Safari. Rencana le
 - Mode dev tersembunyi: ketuk nomor versi 7x di Tentang untuk membuka Log. CI juga membuat APK release (lebih mulus daripada debug).
 - Kode Android dan Compose dikompilasi oleh CI (Android SDK); di sini hanya logika murni yang diuji di JVM.
 
+### Ditambahkan setelah 1.2
+
+- Gaya bilah Ringkas: tombol Aa bulat, pill alamat, tombol muat ulang bulat, semuanya kaca.
+- Latar beranda memenuhi seluruh layar. Bilah bawah pengaturan lebih kecil, dengan tab Umum, Tampilan, Engine, dan Lainnya.
+- HTTP diizinkan secara bawaan. Ikon aplikasi memakai PNG biasa.
+- Userscript: mengetuk tautan `.user.js` (Greasy Fork dan sejenisnya) membuka dialog pasang. Tersedia GM_addStyle, GM_getValue, GM_setValue, GM_log.
+- Tarik untuk muat ulang, cari di halaman, Tutup semua tab, halaman error dengan tombol Buka halaman tersimpan, menu tekan-lama pada tautan dan gambar.
+- Browser utama: menerima tautan http dan https dari aplikasi lain.
+- Isi akun otomatis dari menu AA (meminta kunci layar), daftar akun juga dikunci.
+- Mode desktop per situs. Mode baca.
+
 ## Catatan
 - HTTP tanpa enkripsi diizinkan agar situs lama bisa dibuka; ikon gembok hanya muncul untuk HTTPS.
 - Font Inter (OFL) dan ikon Lucide (ISC); lisensi di folder `licenses`.

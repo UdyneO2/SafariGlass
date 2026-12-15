@@ -16,6 +16,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
+import kotlinx.coroutines.flow.first
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
@@ -30,6 +31,7 @@ import com.udyne.browser.site.SiteViewModel
 import com.udyne.browser.tabs.SwitcherActions
 import com.udyne.browser.tabs.Tab
 import com.udyne.browser.tabs.TabSwitcher
+import com.udyne.browser.userscript.ScriptInstallDialog
 import com.udyne.browser.ui.theme.PerambanTheme
 
 /** Layar penuh di atas tab. */
@@ -47,6 +49,18 @@ fun BrowserRoute(viewModel: BrowserViewModel = viewModel()) {
     val saved = rememberSaveableStateHolder()
     LaunchedEffect(overlay) { if (overlay == Overlay.NONE) saved.removeState("settings") }
     DisposableEffect(viewModel) { onDispose { viewModel.detach() } }
+    // Tautan dari aplikasi lain dibuka di tab baru setelah sesi selesai dipulihkan.
+    LaunchedEffect(viewModel) {
+        viewModel.tabs.first { it.isNotEmpty() }
+        IncomingLinks.pending.collect { url ->
+            if (url != null) {
+                viewModel.openTab(false, url)
+                switching = false
+                overlay = Overlay.NONE
+                IncomingLinks.consume()
+            }
+        }
+    }
     // null selama sesi dipulihkan.
     val tab = tabs.firstOrNull { it.id == activeId }
     if (tab == null) {
@@ -76,6 +90,7 @@ fun BrowserRoute(viewModel: BrowserViewModel = viewModel()) {
         }
     }
     SitePrompts(site)
+    ScriptInstallDialog()
 }
 
 @Composable
@@ -88,6 +103,10 @@ private fun Switcher(viewModel: BrowserViewModel, tabs: List<Tab>, active: Tab, 
         close = { viewModel.close(it.id) },
         add = {
             viewModel.openTab(it, "")
+            onClose()
+        },
+        closeAll = { isPrivate ->
+            viewModel.closeAll(isPrivate)
             onClose()
         },
         done = { isPrivate ->

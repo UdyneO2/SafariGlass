@@ -37,7 +37,7 @@ class BrowserViewModel(application: Application) : AndroidViewModel(application)
     private val mutableDns = MutableStateFlow(DnsChoice.SYSTEM)
     private val mutableBlocking = MutableStateFlow(true)
     private val mutableZoom = MutableStateFlow(100)
-    private val mutableHttp = MutableStateFlow(false)
+    private val mutableHttp = MutableStateFlow(true)
     private val mutableBrowsing = MutableStateFlow(BrowsingPrefs())
     private var nextId = 1L
 
@@ -114,6 +114,11 @@ class BrowserViewModel(application: Application) : AndroidViewModel(application)
             peers.isNotEmpty() -> select(peers[(index - 1).coerceIn(0, peers.lastIndex)].id)
             else -> select(remaining.last().id)
         }
+    }
+
+    /** Tutup semua tab biasa atau semua tab private; tab dari mode lain tetap. */
+    fun closeAll(isPrivate: Boolean) {
+        mutableTabs.value.filter { it.isPrivate == isPrivate }.forEach { close(it.id) }
     }
 
     private fun activeTab() = mutableTabs.value.firstOrNull { it.id == mutableActive.value }

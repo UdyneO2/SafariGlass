@@ -52,7 +52,7 @@ class SettingsRepository(private val context: Context) {
     val blockingEnabled = preferences.map { it[blockTrackers] ?: true }
     val totalBlocked = preferences.map { it[blockedCount] ?: 0 }
     val sitePolicies = preferences.map { SitePolicies.decode(it[siteRules].orEmpty()) }
-    val allowHttp = preferences.map { it[http] ?: false }
+    val allowHttp = preferences.map { it[http] ?: true }
     val browsing = preferences.map {
         BrowsingPrefs(
             doNotTrack = it[track] ?: false,

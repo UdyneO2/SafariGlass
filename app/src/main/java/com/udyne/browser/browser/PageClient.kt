@@ -1,6 +1,7 @@
 package com.udyne.browser.browser
 
 import android.graphics.Bitmap
+import com.udyne.browser.userscript.ScriptInstaller
 import com.udyne.browser.userscript.UserScriptStore
 import com.udyne.browser.userscript.UserScripts
 import android.net.Uri
@@ -38,6 +39,10 @@ class PageClient(
         }
         if (!request.isForMainFrame) return false
         val url = request.url.toString()
+        if (UserScripts.isScriptUrl(url)) {
+            ScriptInstaller.request(url)
+            return true
+        }
         // Termasuk pengalihan server dari HTTPS ke HTTP.
         if (web.refuseHttp(url)) return true
         val from = view.url?.let { Uri.parse(it).host }

@@ -5,6 +5,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.text.input.TextFieldValue
+import com.udyne.browser.data.BarPosition
+import com.udyne.browser.ui.components.rememberAppearance
 import com.udyne.browser.ui.theme.fdp
 
 /** Dua kapsul kaca melayang: alamat di atas, tombol navigasi di bawah. */
@@ -18,6 +20,7 @@ fun ExpandedBar(
     onHeight: (Int) -> Unit,
     fieldModifier: Modifier,
 ) {
+    val compact = rememberAppearance().barPosition == BarPosition.COMPACT
     Column(
         verticalArrangement = Arrangement.spacedBy(8.fdp),
         modifier = Modifier
@@ -26,7 +29,11 @@ fun ExpandedBar(
             .windowInsetsPadding(WindowInsets.ime.union(WindowInsets.navigationBars))
             .padding(horizontal = 16.fdp, vertical = 8.fdp),
     ) {
-        AddressBar(state, editing, draft, menu, actions, fieldModifier)
-        if (!editing) Toolbar(state, actions)
+        if (compact && !editing) {
+            CompactBar(state, menu, actions, fieldModifier)
+        } else {
+            AddressBar(state, editing, draft, menu, actions, fieldModifier)
+            if (!editing) Toolbar(state, actions)
+        }
     }
 }

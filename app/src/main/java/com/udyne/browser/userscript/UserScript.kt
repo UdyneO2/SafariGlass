@@ -47,11 +47,50 @@ object UserScripts {
             script.enabled && script.patterns.lines().any { matches(it, url) }
         }
 
-    /** Dijalankan terisolasi supaya galat satu skrip tidak menghentikan skrip lain. */
-    fun wrap(script: UserScript): String =
-        "(function(){try{\n${script.code}\n}catch(e){console.error('[userscript ${
-            script.name.replace(Regex("[^\\w ]"), "")
-        }]',e)}})();"
+    /** true bila [url] menunjuk ke berkas userscript, mis. tautan Install di Greasy Fork. */
+    fun isScriptUrl(url: String): Boolean {
+        val path = url.substringBefore('#').substringBefore('?')
+        return (path.startsWith("http://") || path.startsWith("https://")) &&
+            path.endsWith(".user.js", ignoreCase = true)
+    }
+
+    /** Literal string JavaScript yang aman disisipkan ke dalam kode. */
+    fun jsString(text: String): String = buildString {
+        append('"')
+        text.forEach {
+            when (it) {
+                '\\' -> append("\\\\")
+                '"' -> append("\\\"")
+                '\n' -> append("\\n")
+                '\r' -> append("\\r")
+                '\u2028' -> append("\\u2028")
+                '\u2029' -> append("\\u2029")
+                '<' -> append("\\u003c")
+                else -> append(it)
+            }
+        }
+        append('"')
+    }
+
+    /**
+     * Dijalankan terisolasi supaya galat satu skrip tidak menghentikan skrip lain.
+     * Beberapa fungsi GM_* disediakan; GM_xmlhttpRequest tidak karena terhalang CORS.
+     */
+    fun wrap(script: UserScript): String {
+        val name = jsString(script.name)
+        return "(function(){try{\nvar unsafeWindow=window;" +
+            "var GM_info={script:{name:$name}};" +
+            "function GM_log(){console.log.apply(console,arguments)}" +
+            "function GM_addStyle(c){var s=document.createElement('style');s.textContent=c;" +
+            "(document.head||document.documentElement).appendChild(s);return s}" +
+            "function GM_getValue(k,d){var v=localStorage.getItem('gm:'+$name+':'+k);" +
+            "return v===null?d:JSON.parse(v)}" +
+            "function GM_setValue(k,v){localStorage.setItem('gm:'+$name+':'+k,JSON.stringify(v))}" +
+            "function GM_deleteValue(k){localStorage.removeItem('gm:'+$name+':'+k)}" +
+            "function GM_openInTab(u){window.open(u)}" +
+            "function GM_registerMenuCommand(){}\n" +
+            "${script.code}\n}catch(e){console.error('[userscript]',$name,e)}})();"
+    }
 
     fun encode(list: List<UserScript>): String = list.joinToString("\n") { s ->
         listOf(s.name, s.patterns, s.code).joinToString(

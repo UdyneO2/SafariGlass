@@ -25,17 +25,19 @@ import com.udyne.browser.ui.theme.fdp
 const val TAB_GENERAL = 0
 const val TAB_DISPLAY = 1
 const val TAB_ADVANCED = 2
+const val TAB_MORE = 3
 
 private val TABS = listOf(
     BottomTabItem(R.drawable.ic_settings, R.string.tab_general),
     BottomTabItem(R.drawable.ic_text_size, R.string.tab_display),
     BottomTabItem(R.drawable.ic_shield, R.string.tab_advanced),
+    BottomTabItem(R.drawable.ic_info, R.string.tab_more),
 )
 
 /** Ruang di bawah daftar agar baris terakhir tidak tertutup kapsul tab. */
 @Composable
 fun tabBarSpace() =
-    96.fdp + WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+    84.fdp + WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
 
 @Composable
 fun listBottomSpace() =

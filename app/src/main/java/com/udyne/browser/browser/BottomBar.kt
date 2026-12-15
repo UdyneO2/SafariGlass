@@ -45,6 +45,9 @@ data class BrowserActions(
     val newTab: () -> Unit = { },
     val home: () -> Unit = { },
     val playExternal: () -> Unit = { },
+    val findInPage: () -> Unit = { },
+    val reader: () -> Unit = { },
+    val fillAccount: () -> Unit = { },
     val toggleDesktop: () -> Unit,
 )
 

@@ -48,7 +48,7 @@ fun AddressBar(
 }
 
 @Composable
-private fun LoadingLine(progress: Int) {
+fun LoadingLine(progress: Int) {
     Box(contentAlignment = Alignment.BottomCenter) {
         LinearProgressIndicator(
             progress = { progress / 100f },

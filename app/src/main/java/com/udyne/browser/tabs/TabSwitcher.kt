@@ -24,6 +24,7 @@ class SwitcherActions(
     val close: (Tab) -> Unit,
     val add: (isPrivate: Boolean) -> Unit,
     val done: (isPrivate: Boolean) -> Unit,
+    val closeAll: (isPrivate: Boolean) -> Unit,
 )
 
 /** Frame 1:6740: pencarian, grid pratinjau, pilihan Private atau tab biasa. */

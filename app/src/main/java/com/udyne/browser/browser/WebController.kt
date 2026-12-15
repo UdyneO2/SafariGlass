@@ -5,11 +5,14 @@ import android.Manifest
 import android.content.Context
 import android.net.Uri
 import android.os.Build
+import android.os.Handler
+import android.os.Looper
 import android.view.View
 import android.view.ViewGroup
 import android.webkit.WebSettings
 import android.webkit.WebView
 import androidx.webkit.ScriptHandler
+import kotlinx.coroutines.flow.MutableStateFlow
 import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
 import com.udyne.browser.R
@@ -18,10 +21,16 @@ import com.udyne.browser.download.Downloads
 import com.udyne.browser.saved.SavedPages
 import com.udyne.browser.site.AndroidRequest
 import com.udyne.browser.tabs.PrivateProfile
+import com.udyne.browser.userscript.ScriptInstaller
+import com.udyne.browser.userscript.UserScripts
 import com.udyne.browser.site.Policy
 import com.udyne.browser.site.SiteGate
+import com.udyne.browser.site.DesktopSites
 import com.udyne.browser.site.SitePermission
 import com.udyne.browser.site.SiteRules
+
+/** Isi menu tekan-lama: [link] dan [image] bisa salah satu null. */
+class PressTarget(val link: String?, val image: String?)
 
 private const val SCROLL_THRESHOLD_DP = 48
 const val BLANK_PAGE = "about:blank"
@@ -71,12 +80,40 @@ class WebController(
         settings.javaScriptCanOpenWindowsAutomatically = true
     }
 
+    /** Tautan atau gambar yang sedang ditekan lama; null bila tidak ada. */
+    val pressed = MutableStateFlow<PressTarget?>(null)
+
     init {
+        webView.setOnLongClickListener { onLongPress() }
         webView.webViewClient = client
         webView.webChromeClient = SiteChromeClient(this, events, gate)
         webView.setOnScrollChangeListener { _, _, y, _, oldY -> onScroll(y - oldY) }
         webView.setDownloadListener { url, _, disposition, mime, _ -> download(url, disposition, mime) }
         applyBrowsing()
+    }
+
+    private fun onLongPress(): Boolean {
+        val result = webView.hitTestResult
+        val extra = result.extra ?: return false
+        return when (result.type) {
+            WebView.HitTestResult.SRC_ANCHOR_TYPE -> {
+                pressed.value = PressTarget(extra, null)
+                true
+            }
+            WebView.HitTestResult.IMAGE_TYPE -> {
+                pressed.value = PressTarget(null, extra)
+                true
+            }
+            WebView.HitTestResult.SRC_IMAGE_ANCHOR_TYPE -> {
+                val handler = Handler(Looper.getMainLooper()) { message ->
+                    pressed.value = PressTarget(message.data.getString("url"), extra)
+                    true
+                }
+                webView.requestFocusNodeHref(handler.obtainMessage())
+                true
+            }
+            else -> false
+        }
     }
 
     /** Terapkan setelan milik situs tujuan sebelum halamannya dimuat. */
@@ -86,6 +123,11 @@ class WebController(
         val host = Uri.parse(url).host?.let(SiteRules::hostKey)
         webView.settings.javaScriptEnabled =
             gate.policy(SitePermission.JAVASCRIPT, host) != Policy.BLOCK
+        val wantsDesktop = host != null && DesktopSites.of(context).contains(host)
+        if (wantsDesktop != desktop) {
+            desktop = wantsDesktop
+            applyAgent()
+        }
     }
 
     /** true bila [url] ditahan karena HTTP tidak diizinkan; pesannya sudah ditampilkan. */
@@ -97,6 +139,7 @@ class WebController(
     }
 
     fun load(url: String) {
+        if (UserScripts.isScriptUrl(url)) return ScriptInstaller.request(url)
         if (refuseHttp(url)) return
         // Akses file hanya untuk WebView yang membuka halaman tersimpan.
         if (SavedPages.of(context).owns(url)) webView.settings.allowFileAccess = true
@@ -182,6 +225,8 @@ class WebController(
         }
         withNotifications { urls.forEach { enqueue(it, null, null) } }
     }
+
+    fun downloadFile(url: String) = download(url, null, null)
 
     private fun download(url: String, disposition: String?, mime: String?) {
         if (!url.startsWith("http")) {

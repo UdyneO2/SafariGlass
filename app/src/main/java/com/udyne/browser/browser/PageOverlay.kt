@@ -8,6 +8,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.udyne.browser.saved.SavedPages
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -26,12 +30,15 @@ fun PageOverlay(
 ) {
     when {
         editing || state.url.isEmpty() -> StartPage(state.isPrivate, actions.open, actions.showBookmarks)
-        state.error != null -> ErrorPage(state.error, onRetry)
+        state.error != null -> ErrorPage(state.error, state.url, onRetry, actions.open)
     }
 }
 
 @Composable
-private fun ErrorPage(message: String, onRetry: () -> Unit) {
+private fun ErrorPage(message: String, url: String, onRetry: () -> Unit, onOpen: (String) -> Unit) {
+    val saved = SavedPages.of(LocalContext.current)
+    val entries by saved.entries.collectAsStateWithLifecycle()
+    val copy = entries.firstOrNull { it.url == url }
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(12.fdp, Alignment.CenterVertically),
@@ -48,5 +55,10 @@ private fun ErrorPage(message: String, onRetry: () -> Unit) {
         )
         Text(message, textAlign = TextAlign.Center)
         TextButton(onClick = onRetry) { Text(stringResource(R.string.retry)) }
+        if (copy != null) {
+            TextButton(onClick = { onOpen(saved.urlOf(copy)) }) {
+                Text(stringResource(R.string.open_saved_page))
+            }
+        }
     }
 }

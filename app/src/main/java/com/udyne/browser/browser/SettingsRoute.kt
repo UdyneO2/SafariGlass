@@ -13,7 +13,9 @@ import com.udyne.browser.R
 import com.udyne.browser.accounts.AccountList
 import com.udyne.browser.history.HistoryStore
 import com.udyne.browser.settings.AdvancedTab
+import com.udyne.browser.settings.MoreTab
 import com.udyne.browser.settings.PagesList
+import com.udyne.browser.settings.TAB_ADVANCED
 import com.udyne.browser.settings.DisplayTab
 import com.udyne.browser.settings.DownloadList
 import com.udyne.browser.settings.GeneralActions
@@ -72,10 +74,12 @@ fun Settings(
             when (page) {
                 TAB_GENERAL -> GeneralTab(site, host, dns, blocking, prefs, general, query)
                 TAB_DISPLAY -> DisplayTab()
-                else -> AdvancedTab(allowHttp, prefs, viewModel::setBrowsing, query,
-                    onLog = { onOverlay(Overlay.LOG) },
-                    onScripts = { onOverlay(Overlay.SCRIPTS) },
-                ) { viewModel.setAllowHttp(!allowHttp) }
+                TAB_ADVANCED -> AdvancedTab(allowHttp, prefs, viewModel::setBrowsing, query) {
+                    viewModel.setAllowHttp(!allowHttp)
+                }
+                else -> MoreTab(query, onLog = { onOverlay(Overlay.LOG) }) {
+                    onOverlay(Overlay.SCRIPTS)
+                }
             }
         }
     }
@@ -118,7 +122,9 @@ fun ListPage(
         ListScreen(stringResource(title), onClose = { onOverlay(back) }) {
             when (page) {
                 Overlay.BOOKMARKS -> PagesList(start, state.isPrivate, listBottomSpace(), open)
-                Overlay.ACCOUNTS -> AccountList(listBottomSpace())
+                Overlay.ACCOUNTS -> UnlockGate({ onOverlay(Overlay.SETTINGS) }) {
+                    AccountList(listBottomSpace())
+                }
                 Overlay.SCRIPTS -> UserScriptList(listBottomSpace())
                 Overlay.LOG -> LogList(listBottomSpace()) {
                     AppLog.setDeveloper(context, false)

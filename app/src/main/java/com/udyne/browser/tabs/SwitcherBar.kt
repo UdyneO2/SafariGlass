@@ -9,6 +9,13 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.text.style.TextAlign
+import com.udyne.browser.ui.components.DialogButton
+import com.udyne.browser.ui.components.IosDialog
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -25,6 +32,24 @@ fun SwitcherBar(
     onMode: (Boolean) -> Unit,
     actions: SwitcherActions,
 ) {
+    var confirmClose by rememberSaveable { mutableStateOf(false) }
+    if (confirmClose) {
+        IosDialog(
+            title = stringResource(R.string.close_all_title),
+            cancel = DialogButton(stringResource(R.string.cancel)) { confirmClose = false },
+            confirm = DialogButton(stringResource(R.string.close_all), destructive = true) {
+                confirmClose = false
+                actions.closeAll(privateMode)
+            },
+            onDismiss = { confirmClose = false },
+        ) {
+            Text(
+                stringResource(R.string.close_all_note),
+                style = MaterialTheme.typography.bodySmall,
+                textAlign = TextAlign.Center,
+            )
+        }
+    }
     Surface(color = barColors.bar) {
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -46,6 +71,12 @@ fun SwitcherBar(
                         painterResource(R.drawable.ic_plus),
                         stringResource(R.string.new_tab),
                         tint = MaterialTheme.colorScheme.primary,
+                    )
+                }
+                TextButton(onClick = { confirmClose = true }) {
+                    Text(
+                        stringResource(R.string.close_all),
+                        color = MaterialTheme.colorScheme.error,
                     )
                 }
                 TextButton(onClick = { actions.done(privateMode) }) {
