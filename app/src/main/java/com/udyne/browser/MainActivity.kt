@@ -37,7 +37,7 @@ class MainActivity : ComponentActivity() {
                 requestedOrientation = appearance.orientation.screen()
             }
             val dark = isDark(appearance.theme, isSystemInDarkTheme(), false)
-            PerambanTheme(dark) { BrowserRoute() }
+            PerambanTheme(dark, appearance.textScale / 100f) { BrowserRoute() }
         }
     }
 

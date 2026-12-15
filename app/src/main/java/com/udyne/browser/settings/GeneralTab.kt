@@ -45,6 +45,11 @@ private val SECTIONS = listOf(
     R.string.downloads, R.string.section_misc,
 )
 
+private val SECTION_ICONS = listOf(
+    R.drawable.ic_globe, R.drawable.ic_download, R.drawable.ic_shield,
+    R.drawable.ic_download, R.drawable.ic_settings,
+)
+
 /** Tidak boleh berisi LazyColumn karena seluruh kolom sudah bisa digulir. */
 @Composable
 fun GeneralTab(
@@ -54,18 +59,24 @@ fun GeneralTab(
     blocking: Boolean,
     prefs: BrowsingPrefs,
     actions: GeneralActions,
+    query: String,
 ) {
     // Satu bit per bagian; semuanya tertutup di awal.
     var open by rememberSaveable { mutableIntStateOf(0) }
     Column(
-        verticalArrangement = Arrangement.spacedBy(12.fdp),
+        verticalArrangement = Arrangement.spacedBy(8.fdp),
         modifier = Modifier
             .verticalScroll(rememberScrollState())
             .padding(start = 16.fdp, end = 16.fdp, bottom = tabBarSpace()),
     ) {
+        if (query.isBlank()) QuickGrid(blocking, prefs, actions)
         SECTIONS.forEachIndexed { index, title ->
             val bit = 1 shl index
-            CollapsibleSection(stringResource(title), open and bit != 0, { open = open xor bit }) {
+            val name = stringResource(title)
+            if (!matches(query, name)) return@forEachIndexed
+            // Hasil pencarian dibuka agar isinya langsung terlihat.
+            val expanded = open and bit != 0 || query.isNotBlank()
+            CollapsibleSection(name, expanded, { open = open xor bit }, SECTION_ICONS[index]) {
                 when (index) {
                     0 -> SiteSection(site, host, actions.siteChanged)
                     1 -> DataSection(actions)

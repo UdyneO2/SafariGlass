@@ -115,5 +115,5 @@ fun AppTheme(isPrivate: Boolean, content: @Composable () -> Unit) {
     SideEffect {
         window?.let { WindowCompat.getInsetsController(it, view).isAppearanceLightStatusBars = !dark }
     }
-    PerambanTheme(dark, content)
+    PerambanTheme(dark, appearance.textScale / 100f, content)
 }

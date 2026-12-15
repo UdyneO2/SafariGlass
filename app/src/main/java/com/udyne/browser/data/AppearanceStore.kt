@@ -15,6 +15,13 @@ class AppearanceStore private constructor(context: Context) {
             parseChoice(prefs.getString("theme", null), ThemeMode.SYSTEM),
             parseChoice(prefs.getString("language", null), Language.SYSTEM),
             parseChoice(prefs.getString("orientation", null), Orientation.AUTO),
+            parseChoice(prefs.getString("barPosition", null), BarPosition.BOTTOM),
+            parseChoice(prefs.getString("barStyle", null), BarStyle.GLASS),
+            prefs.getBoolean("autoPill", true),
+            Toolbar.decode(prefs.getString("toolbar", null)),
+            parseChoice(prefs.getString("background", null), HomeBackground.GRADIENT),
+            prefs.getLong("photoVersion", 0),
+            prefs.getInt("textScale", 100),
         ),
     )
     val value = mutable.asStateFlow()
@@ -26,6 +33,13 @@ class AppearanceStore private constructor(context: Context) {
             .putString("theme", next.theme.name)
             .putString("language", next.language.name)
             .putString("orientation", next.orientation.name)
+            .putString("barPosition", next.barPosition.name)
+            .putString("barStyle", next.barStyle.name)
+            .putBoolean("autoPill", next.autoPill)
+            .putString("toolbar", Toolbar.encode(next.toolbar))
+            .putString("background", next.background.name)
+            .putLong("photoVersion", next.photoVersion)
+            .putInt("textScale", next.textScale)
             .apply()
     }
 

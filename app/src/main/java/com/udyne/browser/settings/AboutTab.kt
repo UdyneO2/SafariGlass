@@ -3,8 +3,6 @@ package com.udyne.browser.settings
 import android.net.Uri
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -34,16 +32,13 @@ private val DEVELOPER_LINKS = listOf(
 )
 
 @Composable
-fun AboutTab(onLog: () -> Unit) {
+fun AboutContent(onLog: () -> Unit) {
     val context = LocalContext.current
     val version = context.packageManager.getPackageInfo(context.packageName, 0).versionName
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(12.fdp),
-        modifier = Modifier
-            .fillMaxWidth()
-            .verticalScroll(rememberScrollState())
-            .padding(start = 16.fdp, end = 16.fdp, bottom = tabBarSpace()),
+        verticalArrangement = Arrangement.spacedBy(8.fdp),
+        modifier = Modifier.fillMaxWidth(),
     ) {
         Text(stringResource(R.string.app_name), style = MaterialTheme.typography.headlineMedium)
         DeveloperEntry(version.orEmpty(), onLog)

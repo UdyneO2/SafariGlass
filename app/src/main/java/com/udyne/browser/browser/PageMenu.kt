@@ -58,10 +58,11 @@ private fun MenuRows(info: MenuInfo, actions: BrowserActions, choose: (() -> Uni
         MenuRow(R.string.add_favorite, R.drawable.ic_star) { choose(actions.addFavorite) }
         MenuRow(R.string.fullscreen, R.drawable.ic_hide_bar) { choose(actions.collapse) }
     }
+    MenuRow(R.string.pages, R.drawable.ic_bookmarks) { choose(actions.showBookmarks) }
     MenuRow(R.string.downloads, R.drawable.ic_download) { choose(actions.openDownloads) }
     if (info.hasPage) {
         MenuRow(R.string.download_many, R.drawable.ic_download) { choose(actions.downloadMany) }
-        MenuRow(R.string.save_page, R.drawable.ic_bookmarks) { choose(actions.savePage) }
+        MenuRow(R.string.save_page, R.drawable.ic_download) { choose(actions.savePage) }
         MenuRow(R.string.external_player, R.drawable.ic_share) { choose(actions.playExternal) }
     }
     MenuRow(R.string.desktop_site, R.drawable.ic_desktop, info.desktop) {

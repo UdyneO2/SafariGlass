@@ -97,9 +97,9 @@
     <string name="version">Versi %1$s</string>
     <string name="show_all">Lihat semua</string>
     <string name="http_blocked">Halaman ini memakai HTTP yang tidak aman. Izinkan di Pengaturan &gt; Lanjutan.</string>
-    <string name="tab_general">Umum</string>
+    <string name="tab_general">Utama</string>
     <string name="tab_display">Tampilan</string>
-    <string name="tab_advanced">Lanjutan</string>
+    <string name="tab_advanced">Mesin</string>
     <string name="section_site">Situs</string>
     <string name="section_data">Data</string>
     <string name="section_misc">Lainnya</string>
@@ -172,4 +172,25 @@
     <string name="data_cache">Cache</string>
     <string name="data_cookies">Cookie dan data situs</string>
     <string name="data_all">Semua</string>
+    <string name="home">Beranda</string>
+    <string name="home_background">Latar halaman awal</string>
+    <string name="background_gradient">Gradasi</string>
+    <string name="background_plain">Polos</string>
+    <string name="background_photo">Foto</string>
+    <string name="photo_failed">Foto tidak bisa dipakai</string>
+    <string name="position_bottom">Bawah</string>
+    <string name="position_top">Atas</string>
+    <string name="bar_style">Gaya bar</string>
+    <string name="style_glass">Liquid glass</string>
+    <string name="style_solid">Solid</string>
+    <string name="auto_pill">Sembunyikan bar saat digulir</string>
+    <string name="toolbar_buttons">Tombol toolbar</string>
+    <string name="toolbar_note">Paling banyak %1$d tombol. Tombol Tab tidak bisa dilepas.</string>
+    <string name="search_settings">Cari pengaturan</string>
+    <string name="preview_home">Beranda</string>
+    <string name="preview_browse">Jelajah</string>
+    <string name="bar_layout">Gaya bilah alat</string>
+    <string name="position_compact">Ringkas</string>
+    <string name="text_scale">Skala teks</string>
+    <string name="layout_more">Tata letak lainnya</string>
 </resources>

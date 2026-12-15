@@ -10,6 +10,15 @@ data class Appearance(
     val theme: ThemeMode = ThemeMode.SYSTEM,
     val language: Language = Language.SYSTEM,
     val orientation: Orientation = Orientation.AUTO,
+    val barPosition: BarPosition = BarPosition.BOTTOM,
+    val barStyle: BarStyle = BarStyle.GLASS,
+    val autoPill: Boolean = true,
+    val toolbar: List<ToolbarItem> = Toolbar.default,
+    val background: HomeBackground = HomeBackground.GRADIENT,
+    /** Berubah setiap foto latar diganti agar gambar dimuat ulang. */
+    val photoVersion: Long = 0,
+    /** Skala teks aplikasi dalam persen. */
+    val textScale: Int = 100,
 )
 
 /** Nilai simpanan yang tidak dikenal kembali ke [default]. */

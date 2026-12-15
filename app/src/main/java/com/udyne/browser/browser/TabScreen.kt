@@ -57,6 +57,8 @@ fun TabScreen(
     val actions = screenActions(base, ui, tab, context, navigate, prefs.engine, onOpen).copy(
         showTabs = onShowTabs,
         downloadMany = { web.webView.fileLinks { ui.links = it } },
+        newTab = { viewModel.openTab(state.isPrivate, "") },
+        home = { web.goHome() },
         savePage = { savePage(context, web, state.url, state.title) },
         playExternal = { web.webView.playExternally(prefs.player) },
         addFavorite = {
@@ -66,7 +68,7 @@ fun TabScreen(
     )
     AppTheme(state.isPrivate) {
         val shown = if (immersive) state.copy(barCollapsed = true) else state
-        key(tab.id) { BrowserScreen(shown, ui.editing, ui.draft, menu, actions, web) }
+        key(tab.id) { BrowserScreen(shown, ui.editing, ui.draft, menu, actions, web, immersive) }
         ui.links?.let { BatchPrompt(it, web) { ui.links = null } }
     }
 }

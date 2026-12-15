@@ -12,7 +12,6 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.udyne.browser.R
 import com.udyne.browser.accounts.AccountList
 import com.udyne.browser.history.HistoryStore
-import com.udyne.browser.settings.AboutTab
 import com.udyne.browser.settings.AdvancedTab
 import com.udyne.browser.settings.PagesList
 import com.udyne.browser.settings.DisplayTab
@@ -23,7 +22,6 @@ import com.udyne.browser.log.AppLog
 import com.udyne.browser.settings.ListScreen
 import com.udyne.browser.settings.LogList
 import com.udyne.browser.settings.SettingsScreen
-import com.udyne.browser.settings.TAB_ADVANCED
 import com.udyne.browser.settings.TAB_DISPLAY
 import com.udyne.browser.settings.TAB_GENERAL
 import com.udyne.browser.settings.listBottomSpace
@@ -69,14 +67,13 @@ fun Settings(
         },
     )
     AppTheme(state.isPrivate) {
-        SettingsScreen(selected, onTab, onClose = { onOverlay(Overlay.NONE) }) { page ->
+        SettingsScreen(selected, onTab, onClose = { onOverlay(Overlay.NONE) }) { page, query ->
             when (page) {
-                TAB_GENERAL -> GeneralTab(site, host, dns, blocking, prefs, general)
+                TAB_GENERAL -> GeneralTab(site, host, dns, blocking, prefs, general, query)
                 TAB_DISPLAY -> DisplayTab()
-                TAB_ADVANCED -> AdvancedTab(allowHttp, prefs, viewModel::setBrowsing) {
-                    viewModel.setAllowHttp(!allowHttp)
-                }
-                else -> AboutTab { onOverlay(Overlay.LOG) }
+                else -> AdvancedTab(allowHttp, prefs, viewModel::setBrowsing, query,
+                    onLog = { onOverlay(Overlay.LOG) },
+                ) { viewModel.setAllowHttp(!allowHttp) }
             }
         }
     }

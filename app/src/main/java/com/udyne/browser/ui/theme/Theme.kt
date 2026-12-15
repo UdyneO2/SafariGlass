@@ -35,6 +35,8 @@ data class BarColors(
     val card: Color,
     val grouped: Color,
     val pill: Color,
+    val glass: Color,
+    val glassBorder: Color,
 )
 
 private val LightBar = BarColors(
@@ -43,8 +45,10 @@ private val LightBar = BarColors(
     separator = Color(0x40111111),
     disabled = Color(0x4D3C3C43),
     card = Color(0xFFFFFFFF),
-    grouped = Color(0xFFF2F2F7),
+    grouped = Color(0xFFF4F5F7),
     pill = Color(0xFF343436),
+    glass = Color(0xCCFFFFFF),
+    glassBorder = Color(0x14000000),
 )
 
 private val DarkBar = BarColors(
@@ -53,8 +57,10 @@ private val DarkBar = BarColors(
     separator = Color(0x4DFFFFFF),
     disabled = Color(0x4DEBEBF5),
     card = Color(0xFF1E1E1E),
-    grouped = Color(0xFF121212),
+    grouped = Color(0xFF0D0F12),
     pill = Color(0xFF3A3A3C),
+    glass = Color(0x0AFFFFFF),
+    glassBorder = Color(0x14FFFFFF),
 )
 
 private val LocalBarColors = staticCompositionLocalOf { LightBar }
@@ -102,7 +108,7 @@ private fun typography(scale: Float): Typography {
 
 /** Warna sistem iOS. Semua wadah diisi agar tidak ada sisa warna bawaan Material. */
 private fun scheme(dark: Boolean): ColorScheme {
-    val blue = Color(if (dark) 0xFF0A84FF else 0xFF007AFF)
+    val blue = Color(0xFF3B82F6)
     val page = Color(if (dark) 0xFF121212 else 0xFFFFFFFF)
     val card = Color(if (dark) 0xFF1E1E1E else 0xFFFFFFFF)
     val fill = Color(if (dark) 0xFF2C2C2C else 0xFFE9E9EB)
@@ -129,6 +135,7 @@ private fun scheme(dark: Boolean): ColorScheme {
 @Composable
 fun PerambanTheme(
     dark: Boolean = isSystemInDarkTheme(),
+    textScale: Float = 1f,
     content: @Composable () -> Unit,
 ) {
     val width = LocalConfiguration.current.smallestScreenWidthDp
@@ -139,6 +146,6 @@ fun PerambanTheme(
         LocalScale provides scale,
         LocalBarColors provides if (dark) DarkBar else LightBar,
     ) {
-        MaterialTheme(colorScheme = colors, typography = typography(scale), content = content)
+        MaterialTheme(colorScheme = colors, typography = typography(scale * textScale), content = content)
     }
 }

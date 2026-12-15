@@ -1,6 +1,5 @@
 package com.udyne.browser.start
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -21,7 +20,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.udyne.browser.R
-import com.udyne.browser.ui.components.softGlow
 import com.udyne.browser.tabs.PrivateProfile
 import com.udyne.browser.ui.theme.barColors
 import com.udyne.browser.ui.theme.fdp
@@ -34,13 +32,10 @@ fun StartPage(
     viewModel: StartPageViewModel = viewModel(),
 ) {
     var customizing by rememberSaveable { mutableStateOf(false) }
+    HomeBackdrop(Modifier.fillMaxSize())
     Box(
         contentAlignment = Alignment.TopCenter,
-        modifier = Modifier
-            .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
-            .softGlow()
-            .verticalScroll(rememberScrollState()),
+        modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
     ) {
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,

@@ -1,11 +1,13 @@
 package com.udyne.browser.settings
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.Surface
+import androidx.compose.ui.graphics.Color
+import com.udyne.browser.ui.components.CollapsibleSection
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -14,10 +16,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import com.udyne.browser.R
@@ -35,24 +35,75 @@ fun AdvancedTab(
     allowHttp: Boolean,
     prefs: BrowsingPrefs,
     onChange: (BrowsingPrefs) -> Unit,
+    query: String,
+    onLog: () -> Unit,
     onToggleHttp: () -> Unit,
 ) {
+    var about by rememberSaveable { mutableStateOf(false) }
     Column(
         verticalArrangement = Arrangement.spacedBy(8.fdp),
         modifier = Modifier
             .verticalScroll(rememberScrollState())
             .padding(start = 16.fdp, end = 16.fdp, bottom = tabBarSpace()),
     ) {
-        SwitchRow(stringResource(R.string.allow_http), allowHttp, onToggleHttp)
-        Note(R.string.allow_http_risk)
-        Heading(R.string.search_engine)
-        ChoiceCard(SearchEngine.entries.map { it.label }, prefs.engine.ordinal) {
-            onChange(prefs.copy(engine = SearchEngine.entries[it]))
+        val http = stringResource(R.string.allow_http)
+        if (matches(query, http)) {
+            SwitchRow(http, allowHttp, onToggleHttp)
+            Note(R.string.allow_http_risk)
         }
-        Heading(R.string.user_agent)
-        UserAgentSetting(prefs, onChange)
-        Heading(R.string.external_player_heading)
-        PlayerSetting(prefs, onChange)
+        Card(R.string.search_engine, query) {
+            Chips(SearchEngine.entries.map { it.label }, prefs.engine.ordinal) {
+                onChange(prefs.copy(engine = SearchEngine.entries[it]))
+            }
+        }
+        Card(R.string.user_agent, query) { UserAgentSetting(prefs, onChange) }
+        Card(R.string.external_player_heading, query) { PlayerSetting(prefs, onChange) }
+        val title = stringResource(R.string.tab_about)
+        if (matches(query, title)) {
+            CollapsibleSection(title, about, { about = !about }, R.drawable.ic_info) {
+                AboutContent(onLog)
+            }
+        }
+    }
+}
+
+/** Kartu ringkas berjudul; disembunyikan bila tidak cocok dengan pencarian. */
+@Composable
+private fun Card(title: Int, query: String, content: @Composable ColumnScope.() -> Unit) {
+    val name = stringResource(title)
+    if (!matches(query, name)) return
+    GroupedCard {
+        Column(Modifier.padding(10.fdp), verticalArrangement = Arrangement.spacedBy(8.fdp)) {
+            Text(name, style = MaterialTheme.typography.titleSmall)
+            content()
+        }
+    }
+}
+
+/** Pilihan tunggal berupa chip yang turun baris bila tidak muat. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun Chips(labels: List<String>, selected: Int, onSelect: (Int) -> Unit) {
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(6.fdp),
+        verticalArrangement = Arrangement.spacedBy(6.fdp),
+    ) {
+        labels.forEachIndexed { index, label ->
+            val active = index == selected
+            Surface(
+                shape = CircleShape,
+                color = if (active) MaterialTheme.colorScheme.primary
+                else barColors.disabled.copy(alpha = 0.16f),
+                contentColor = if (active) Color.White else MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.selectable(active, role = Role.RadioButton) { onSelect(index) },
+            ) {
+                Text(
+                    label,
+                    style = MaterialTheme.typography.bodySmall,
+                    modifier = Modifier.padding(horizontal = 12.fdp, vertical = 6.fdp),
+                )
+            }
+        }
     }
 }
 
@@ -65,7 +116,7 @@ private fun UserAgentSetting(prefs: BrowsingPrefs, onChange: (BrowsingPrefs) -> 
             else -> it.label
         }
     }
-    ChoiceCard(names, prefs.agent.ordinal) {
+    Chips(names, prefs.agent.ordinal) {
         onChange(prefs.copy(agent = AgentChoice.entries[it]))
     }
     // Teks disimpan lokal agar kursor tidak melompat saat setelan diperbarui.
@@ -88,45 +139,10 @@ private fun PlayerSetting(prefs: BrowsingPrefs, onChange: (BrowsingPrefs) -> Uni
     val players = remember { context.videoPlayers() }
     val labels = listOf(stringResource(R.string.always_ask)) + players.map { it.label }
     val selected = players.indexOfFirst { it.packageName == prefs.player } + 1
-    ChoiceCard(labels, selected) {
+    Chips(labels, selected) {
         onChange(prefs.copy(player = players.getOrNull(it - 1)?.packageName.orEmpty()))
     }
     Note(R.string.external_player_note)
-}
-
-/** Daftar pilihan tunggal dengan centang. */
-@Composable
-private fun ChoiceCard(labels: List<String>, selected: Int, onSelect: (Int) -> Unit) {
-    GroupedCard {
-        labels.forEachIndexed { index, label ->
-            if (index > 0) HorizontalDivider(color = barColors.separator)
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .selectable(index == selected, role = Role.RadioButton) { onSelect(index) }
-                    .heightIn(min = 44.fdp)
-                    .padding(horizontal = 16.fdp),
-            ) {
-                Text(label, Modifier.weight(1f))
-                if (index == selected) {
-                    Icon(
-                        painterResource(R.drawable.ic_check), null, Modifier.size(18.fdp),
-                        tint = MaterialTheme.colorScheme.primary,
-                    )
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun Heading(text: Int) {
-    Text(
-        stringResource(text),
-        style = MaterialTheme.typography.titleSmall,
-        modifier = Modifier.padding(start = 16.fdp, top = 12.fdp),
-    )
 }
 
 @Composable

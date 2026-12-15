@@ -26,10 +26,11 @@ fun CollapsibleSection(
     title: String,
     expanded: Boolean,
     onToggle: () -> Unit,
+    icon: Int? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     Column {
-        SectionHeader(title, expanded, onToggle)
+        SectionHeader(title, expanded, onToggle, icon)
         AnimatedVisibility(expanded) {
             Column(
                 verticalArrangement = Arrangement.spacedBy(8.fdp),
@@ -41,7 +42,7 @@ fun CollapsibleSection(
 }
 
 @Composable
-fun SectionHeader(title: String, expanded: Boolean, onToggle: () -> Unit) {
+fun SectionHeader(title: String, expanded: Boolean, onToggle: () -> Unit, icon: Int? = null) {
     val turn by animateFloatAsState(if (expanded) 90f else 0f, label = "chevron")
     val state = stringResource(if (expanded) R.string.expanded else R.string.collapsed)
     GroupedCard {
@@ -50,10 +51,16 @@ fun SectionHeader(title: String, expanded: Boolean, onToggle: () -> Unit) {
             modifier = Modifier
                 .clickable(role = Role.Button, onClick = onToggle)
                 .semantics { stateDescription = state }
-                .heightIn(min = 48.fdp)
+                .heightIn(min = 44.fdp)
                 .padding(horizontal = 16.fdp),
         ) {
-            Text(title, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
+            if (icon != null) {
+                Icon(
+                    painterResource(icon), null, Modifier.padding(end = 10.fdp).size(18.fdp),
+                    tint = MaterialTheme.colorScheme.primary,
+                )
+            }
+            Text(title, Modifier.weight(1f), style = MaterialTheme.typography.titleSmall)
             Icon(
                 painterResource(R.drawable.ic_forward), null,
                 Modifier.size(16.fdp).rotate(turn),

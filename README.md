@@ -9,6 +9,7 @@ Browser Android (Jetpack Compose + WebView) dengan UI bergaya Safari. Rencana le
 ## Status: versi 1.2
 - 1.2: perbaikan crash saat membuka Bookmark dari halaman web (animasi tidak lagi menyentuh WebView) dan rotasi video layar penuh; latar gradasi lembut; info pengembang di Tentang; R8 dimatikan.
 - 1.2: layar "Halaman" (Bookmark, Halaman tersimpan, Riwayat); simpan halaman untuk offline; akun tersimpan dengan ekspor/impor terenkripsi; hapus data per jenis; pemutar video luar.
+- Pengaturan dirombak ringkas (kartu kaca tipis): tab Utama (pintasan 2×2 + accordion tertutup), Tampilan (pratinjau Beranda/Jelajah, bilah Bawah/Ringkas/Atas, skala teks), Mesin (chip, Tentang); kolom pencarian menyaring judul.
 - Extension Chrome tidak didukung: Android WebView tidak punya sistem extension.
 - Tahap 0-2: kerangka, tema, URL bar, toolbar, WebView, start page (Favorit dan Atur Halaman Awal).
 - Pemblokir pelacak dasar dan Laporan Privasi; bisa dimatikan lewat menu AA.

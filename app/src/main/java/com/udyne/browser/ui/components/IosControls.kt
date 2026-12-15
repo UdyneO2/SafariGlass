@@ -1,6 +1,7 @@
 package com.udyne.browser.ui.components
 
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -19,6 +20,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
 import com.udyne.browser.ui.theme.barColors
 import com.udyne.browser.ui.theme.fdp
 
@@ -80,7 +82,11 @@ fun SegmentedControl(labels: List<String>, selected: Int, onSelect: (Int) -> Uni
 /** Kartu pengelompokan baris, seperti daftar "inset grouped" iOS. */
 @Composable
 fun GroupedCard(content: @Composable ColumnScope.() -> Unit) {
-    Surface(shape = RoundedCornerShape(10.fdp), color = barColors.card) {
+    Surface(
+        shape = RoundedCornerShape(14.fdp),
+        color = barColors.glass,
+        border = BorderStroke(1.dp, barColors.glassBorder),
+    ) {
         Column(Modifier.fillMaxWidth(), content = content)
     }
 }
