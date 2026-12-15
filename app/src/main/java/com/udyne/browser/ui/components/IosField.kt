@@ -3,6 +3,7 @@ package com.udyne.browser.ui.components
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -10,6 +11,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
 import com.udyne.browser.ui.theme.barColors
 import com.udyne.browser.ui.theme.fdp
 
@@ -21,12 +25,18 @@ fun IosField(
     placeholder: String,
     modifier: Modifier = Modifier,
     isError: Boolean = false,
+    secret: Boolean = false,
 ) {
     val colors = MaterialTheme.colorScheme
     BasicTextField(
         value = value,
         onValueChange = onValueChange,
         singleLine = true,
+        visualTransformation = if (secret) PasswordVisualTransformation()
+        else VisualTransformation.None,
+        keyboardOptions = KeyboardOptions(
+            keyboardType = if (secret) KeyboardType.Password else KeyboardType.Text,
+        ),
         textStyle = MaterialTheme.typography.bodyLarge.copy(
             color = if (isError) colors.error else colors.onSurface,
         ),

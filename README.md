@@ -6,7 +6,10 @@ Browser Android (Jetpack Compose + WebView) dengan UI bergaya Safari. Rencana le
 - GitHub: push isi folder ini ke repo (termasuk `.github`), buka tab Actions, unduh artifact `peramban-debug`.
 - Lokal: buka di Android Studio, atau jalankan `bash gradlew assembleDebug` (JDK 17, Android SDK 36).
 
-## Status
+## Status: versi 1.2
+- 1.2: perbaikan crash saat membuka Bookmark dari halaman web (animasi tidak lagi menyentuh WebView) dan rotasi video layar penuh; latar gradasi lembut; info pengembang di Tentang; R8 dimatikan.
+- 1.2: layar "Halaman" (Bookmark, Halaman tersimpan, Riwayat); simpan halaman untuk offline; akun tersimpan dengan ekspor/impor terenkripsi; hapus data per jenis; pemutar video luar.
+- Extension Chrome tidak didukung: Android WebView tidak punya sistem extension.
 - Tahap 0-2: kerangka, tema, URL bar, toolbar, WebView, start page (Favorit dan Atur Halaman Awal).
 - Pemblokir pelacak dasar dan Laporan Privasi; bisa dimatikan lewat menu AA.
 - Pengaturan situs (menu AA): JavaScript, pop-up, pindah situs, aplikasi lain, lokasi, kamera, mikrofon, unduhan; mode desktop; hapus data.
@@ -26,7 +29,7 @@ Browser Android (Jetpack Compose + WebView) dengan UI bergaya Safari. Rencana le
 - Privasi (Jangan lacak, blokir WebRTC lewat skrip), pilihan mesin pencari dan user agent, serta lokasi unduhan.
 - Ikon bookmark bisa diganti teks/emoji atau gambar.
 - Mode dev tersembunyi: ketuk nomor versi 7x di Tentang untuk membuka Log. CI juga membuat APK release (lebih mulus daripada debug).
-- Kode Android dan Compose belum dikompilasi dengan Android SDK. Logika murni sudah diuji di JVM.
+- Kode Android dan Compose dikompilasi oleh CI (Android SDK); di sini hanya logika murni yang diuji di JVM.
 
 ## Catatan
 - HTTP tanpa enkripsi diizinkan agar situs lama bisa dibuka; ikon gembok hanya muncul untuk HTTPS.

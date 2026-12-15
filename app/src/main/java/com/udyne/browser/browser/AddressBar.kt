@@ -98,10 +98,11 @@ fun SiteLabel(state: BrowserState, style: TextStyle) {
         )
     }
     Text(
-        text = if (state.url.isEmpty()) {
-            stringResource(R.string.address_hint)
-        } else {
-            AddressResolver.displayHost(state.url)
+        text = when {
+            state.url.isEmpty() -> stringResource(R.string.address_hint)
+            // Halaman tersimpan beralamat file; jalurnya tidak perlu ditampilkan.
+            state.url.startsWith("file:") -> stringResource(R.string.offline_page)
+            else -> AddressResolver.displayHost(state.url)
         },
         style = style,
         maxLines = 1,

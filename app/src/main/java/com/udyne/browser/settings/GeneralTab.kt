@@ -34,9 +34,9 @@ import com.udyne.browser.ui.theme.fdp
 class GeneralActions(
     val dns: (DnsChoice) -> Unit,
     val toggleBlocking: () -> Unit,
-    val history: () -> Unit,
+    val accounts: () -> Unit,
     val siteChanged: () -> Unit,
-    val dataCleared: () -> Unit,
+    val dataCleared: (Int) -> Unit,
     val browsing: (BrowsingPrefs) -> Unit,
 )
 
@@ -68,7 +68,7 @@ fun GeneralTab(
             CollapsibleSection(stringResource(title), open and bit != 0, { open = open xor bit }) {
                 when (index) {
                     0 -> SiteSection(site, host, actions.siteChanged)
-                    1 -> DataSection(site, actions)
+                    1 -> DataSection(actions)
                     2 -> PrivacySection(prefs, actions.browsing)
                     3 -> DownloadSection()
                     else -> {
@@ -85,20 +85,20 @@ fun GeneralTab(
 }
 
 @Composable
-private fun DataSection(site: SiteViewModel, actions: GeneralActions) {
+private fun DataSection(actions: GeneralActions) {
     GroupedCard {
         Box(
             contentAlignment = Alignment.CenterStart,
             modifier = Modifier
                 .fillMaxWidth()
-                .clickable(role = Role.Button, onClick = actions.history)
+                .clickable(role = Role.Button, onClick = actions.accounts)
                 .heightIn(min = 44.fdp)
                 .padding(horizontal = 16.fdp),
         ) {
-            Text(stringResource(R.string.history))
+            Text(stringResource(R.string.accounts))
         }
     }
-    BrowserOptions(site, actions.dataCleared)
+    BrowserOptions(actions.dataCleared)
 }
 
 @Composable

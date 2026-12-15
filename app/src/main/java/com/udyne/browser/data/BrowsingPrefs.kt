@@ -9,4 +9,6 @@ data class BrowsingPrefs(
     val engine: SearchEngine = SearchEngine.GOOGLE,
     val agent: AgentChoice = AgentChoice.DEFAULT,
     val customAgent: String = "",
+    /** Paket pemutar video luar; kosong berarti selalu bertanya. */
+    val player: String = "",
 )

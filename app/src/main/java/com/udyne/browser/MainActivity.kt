@@ -8,7 +8,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.isSystemInDarkTheme
-import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.udyne.browser.browser.BrowserRoute
@@ -32,7 +32,10 @@ class MainActivity : ComponentActivity() {
         val store = AppearanceStore.of(this)
         setContent {
             val appearance by store.value.collectAsStateWithLifecycle()
-            SideEffect { requestedOrientation = appearance.orientation.screen() }
+            // Hanya saat pilihan berubah; SideEffect akan menimpa rotasi layar penuh video.
+            LaunchedEffect(appearance.orientation) {
+                requestedOrientation = appearance.orientation.screen()
+            }
             val dark = isDark(appearance.theme, isSystemInDarkTheme(), false)
             PerambanTheme(dark) { BrowserRoute() }
         }

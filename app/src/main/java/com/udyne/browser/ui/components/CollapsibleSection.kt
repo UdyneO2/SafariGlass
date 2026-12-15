@@ -28,31 +28,36 @@ fun CollapsibleSection(
     onToggle: () -> Unit,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    val turn by animateFloatAsState(if (expanded) 90f else 0f, label = "chevron")
-    val state = stringResource(if (expanded) R.string.expanded else R.string.collapsed)
     Column {
-        GroupedCard {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier
-                    .clickable(role = Role.Button, onClick = onToggle)
-                    .semantics { stateDescription = state }
-                    .heightIn(min = 48.fdp)
-                    .padding(horizontal = 16.fdp),
-            ) {
-                Text(title, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
-                Icon(
-                    painterResource(R.drawable.ic_forward), null,
-                    Modifier.size(16.fdp).rotate(turn),
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-        }
+        SectionHeader(title, expanded, onToggle)
         AnimatedVisibility(expanded) {
             Column(
                 verticalArrangement = Arrangement.spacedBy(8.fdp),
                 modifier = Modifier.padding(top = 8.fdp),
                 content = content,
+            )
+        }
+    }
+}
+
+@Composable
+fun SectionHeader(title: String, expanded: Boolean, onToggle: () -> Unit) {
+    val turn by animateFloatAsState(if (expanded) 90f else 0f, label = "chevron")
+    val state = stringResource(if (expanded) R.string.expanded else R.string.collapsed)
+    GroupedCard {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier
+                .clickable(role = Role.Button, onClick = onToggle)
+                .semantics { stateDescription = state }
+                .heightIn(min = 48.fdp)
+                .padding(horizontal = 16.fdp),
+        ) {
+            Text(title, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
+            Icon(
+                painterResource(R.drawable.ic_forward), null,
+                Modifier.size(16.fdp).rotate(turn),
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
     }

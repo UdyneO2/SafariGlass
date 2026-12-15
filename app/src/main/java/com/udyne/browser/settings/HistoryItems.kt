@@ -2,7 +2,7 @@ package com.udyne.browser.settings
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -10,25 +10,17 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.udyne.browser.R
 import com.udyne.browser.history.History
 import com.udyne.browser.history.HistoryEntry
-import com.udyne.browser.history.HistoryStore
 import com.udyne.browser.history.localDay
 import com.udyne.browser.ui.components.DialogButton
 import com.udyne.browser.ui.components.GroupedCard
@@ -38,40 +30,30 @@ import com.udyne.browser.ui.theme.fdp
 import java.text.DateFormat
 import java.util.Date
 
-@Composable
-fun HistoryList(bottomSpace: Dp, onOpen: (String) -> Unit) {
-    val context = LocalContext.current
-    val store = HistoryStore.of(context)
-    val entries by store.entries.collectAsStateWithLifecycle()
-    var query by rememberSaveable { mutableStateOf("") }
-    var confirming by rememberSaveable { mutableStateOf(false) }
+fun LazyListScope.historyItems(
+    entries: List<HistoryEntry>,
+    query: String,
+    onQuery: (String) -> Unit,
+    onOpen: (String) -> Unit,
+    onRemove: (HistoryEntry) -> Unit,
+    onClear: () -> Unit,
+) {
     val days = History.search(entries, query).groupBy { localDay(it.time) }
-    LazyColumn(
-        verticalArrangement = Arrangement.spacedBy(8.fdp),
-        contentPadding = PaddingValues(start = 16.fdp, end = 16.fdp, bottom = bottomSpace),
-    ) {
-        item { IosField(query, { query = it }, stringResource(R.string.search_history)) }
-        if (days.isEmpty()) item { Text(stringResource(R.string.history_empty)) }
-        days.forEach { (day, visits) ->
-            item(key = "day$day") { DayHeader(day, visits.first().time) }
-            items(visits, key = { "${it.time} ${it.url}" }) { entry ->
-                Box(Modifier.animateItem()) {
-                    HistoryRow(entry, onOpen) { store.remove(entry) }
-                }
-            }
-        }
-        if (entries.isNotEmpty()) {
-            item {
-                TextButton(onClick = { confirming = true }) {
-                    Text(stringResource(R.string.clear_history), color = MaterialTheme.colorScheme.error)
-                }
+    item(key = "search") { IosField(query, onQuery, stringResource(R.string.search_history)) }
+    if (days.isEmpty()) item(key = "noHistory") { Text(stringResource(R.string.history_empty)) }
+    days.forEach { (day, visits) ->
+        item(key = "day$day") { DayHeader(day, visits.first().time) }
+        items(visits, key = { "h${it.time} ${it.url}" }) { entry ->
+            Box(Modifier.animateItem()) {
+                EntryRow(entry, onOpen = { onOpen(entry.url) }) { onRemove(entry) }
             }
         }
     }
-    if (confirming) {
-        ConfirmClearHistory({ confirming = false }) {
-            store.clear()
-            confirming = false
+    if (entries.isNotEmpty()) {
+        item(key = "clear") {
+            TextButton(onClick = onClear) {
+                Text(stringResource(R.string.clear_history), color = MaterialTheme.colorScheme.error)
+            }
         }
     }
 }
@@ -88,12 +70,12 @@ private fun DayHeader(day: Long, time: Long) {
 }
 
 @Composable
-private fun HistoryRow(entry: HistoryEntry, onOpen: (String) -> Unit, onDelete: () -> Unit) {
+fun EntryRow(entry: HistoryEntry, onOpen: () -> Unit, onDelete: () -> Unit) {
     GroupedCard {
         Row(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier
-                .clickable(role = Role.Button) { onOpen(entry.url) }
+                .clickable(role = Role.Button, onClick = onOpen)
                 .padding(start = 16.fdp, top = 4.fdp, bottom = 4.fdp),
         ) {
             Column(Modifier.weight(1f)) {
@@ -118,7 +100,7 @@ private fun HistoryRow(entry: HistoryEntry, onOpen: (String) -> Unit, onDelete: 
 }
 
 @Composable
-private fun ConfirmClearHistory(onDismiss: () -> Unit, onConfirm: () -> Unit) {
+fun ConfirmClearHistory(onDismiss: () -> Unit, onConfirm: () -> Unit) {
     IosDialog(
         title = stringResource(R.string.clear_history),
         cancel = DialogButton(stringResource(R.string.cancel), onClick = onDismiss),

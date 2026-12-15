@@ -20,6 +20,8 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.udyne.browser.R
 import com.udyne.browser.download.BatchDialog
 import com.udyne.browser.download.fileLinks
+import com.udyne.browser.player.playExternally
+import com.udyne.browser.saved.SavedPages
 import com.udyne.browser.site.SiteViewModel
 import com.udyne.browser.start.Favorite
 import com.udyne.browser.start.StartPageViewModel
@@ -55,6 +57,8 @@ fun TabScreen(
     val actions = screenActions(base, ui, tab, context, navigate, prefs.engine, onOpen).copy(
         showTabs = onShowTabs,
         downloadMany = { web.webView.fileLinks { ui.links = it } },
+        savePage = { savePage(context, web, state.url, state.title) },
+        playExternal = { web.webView.playExternally(prefs.player) },
         addFavorite = {
             val name = state.title.ifBlank { AddressResolver.displayHost(state.url) }
             start.save(null, Favorite(name, state.url))
@@ -64,6 +68,14 @@ fun TabScreen(
         val shown = if (immersive) state.copy(barCollapsed = true) else state
         key(tab.id) { BrowserScreen(shown, ui.editing, ui.draft, menu, actions, web) }
         ui.links?.let { BatchPrompt(it, web) { ui.links = null } }
+    }
+}
+
+private fun savePage(context: Context, web: WebController, url: String, title: String) {
+    val saved = SavedPages.of(context)
+    if (saved.owns(url)) return context.toast(R.string.page_saved)
+    saved.save(web.webView, url, title.ifBlank { AddressResolver.displayHost(url) }) { done ->
+        context.toast(if (done) R.string.page_saved else R.string.page_save_failed)
     }
 }
 

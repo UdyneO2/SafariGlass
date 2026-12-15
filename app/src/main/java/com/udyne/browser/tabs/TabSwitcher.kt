@@ -15,7 +15,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import com.udyne.browser.R
-import com.udyne.browser.ui.components.dotPattern
+import com.udyne.browser.ui.components.softGlow
 import com.udyne.browser.ui.components.IosField
 import com.udyne.browser.ui.theme.fdp
 
@@ -46,7 +46,7 @@ fun TabSwitcher(
         modifier = Modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
-            .dotPattern()
+            .softGlow()
             .statusBarsPadding(),
     ) {
         IosField(

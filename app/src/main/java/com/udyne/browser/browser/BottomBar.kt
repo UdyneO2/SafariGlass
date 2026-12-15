@@ -41,6 +41,8 @@ data class BrowserActions(
     val downloadMany: () -> Unit = { },
     val collapse: () -> Unit = { },
     val addFavorite: () -> Unit = { },
+    val savePage: () -> Unit = { },
+    val playExternal: () -> Unit = { },
     val toggleDesktop: () -> Unit,
 )
 

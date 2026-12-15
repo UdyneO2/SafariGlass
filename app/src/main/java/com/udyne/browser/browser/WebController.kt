@@ -15,6 +15,7 @@ import androidx.webkit.WebViewFeature
 import com.udyne.browser.R
 import com.udyne.browser.data.BrowsingPrefs
 import com.udyne.browser.download.Downloads
+import com.udyne.browser.saved.SavedPages
 import com.udyne.browser.site.AndroidRequest
 import com.udyne.browser.tabs.PrivateProfile
 import com.udyne.browser.site.Policy
@@ -97,6 +98,8 @@ class WebController(
 
     fun load(url: String) {
         if (refuseHttp(url)) return
+        // Akses file hanya untuk WebView yang membuka halaman tersimpan.
+        if (SavedPages.of(context).owns(url)) webView.settings.allowFileAccess = true
         prepare(url)
         val headers = if (events.browsing().doNotTrack) PRIVACY_HEADERS else emptyMap()
         webView.loadUrl(url, headers)

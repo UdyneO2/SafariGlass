@@ -1,6 +1,8 @@
 package com.udyne.browser.browser
 
+import android.content.Context
 import android.net.Uri
+import android.webkit.WebView
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.platform.LocalContext
@@ -8,15 +10,15 @@ import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.udyne.browser.R
+import com.udyne.browser.accounts.AccountList
 import com.udyne.browser.history.HistoryStore
 import com.udyne.browser.settings.AboutTab
 import com.udyne.browser.settings.AdvancedTab
-import com.udyne.browser.settings.BookmarkList
+import com.udyne.browser.settings.PagesList
 import com.udyne.browser.settings.DisplayTab
 import com.udyne.browser.settings.DownloadList
 import com.udyne.browser.settings.GeneralActions
 import com.udyne.browser.settings.GeneralTab
-import com.udyne.browser.settings.HistoryList
 import com.udyne.browser.log.AppLog
 import com.udyne.browser.settings.ListScreen
 import com.udyne.browser.settings.LogList
@@ -25,6 +27,10 @@ import com.udyne.browser.settings.TAB_ADVANCED
 import com.udyne.browser.settings.TAB_DISPLAY
 import com.udyne.browser.settings.TAB_GENERAL
 import com.udyne.browser.settings.listBottomSpace
+import com.udyne.browser.site.CLEAR_ALL
+import com.udyne.browser.site.CLEAR_CACHE
+import com.udyne.browser.site.CLEAR_COOKIES
+import com.udyne.browser.site.CLEAR_HISTORY
 import com.udyne.browser.site.SiteRules
 import com.udyne.browser.site.SiteViewModel
 import com.udyne.browser.start.StartPageViewModel
@@ -55,10 +61,10 @@ fun Settings(
             reload()
         },
         browsing = viewModel::setBrowsing,
-        history = { onOverlay(Overlay.HISTORY) },
+        accounts = { onOverlay(Overlay.ACCOUNTS) },
         siteChanged = reload,
-        dataCleared = {
-            HistoryStore.of(context).clear()
+        dataCleared = { kinds ->
+            clearData(context, site, kinds)
             reload()
         },
     )
@@ -76,7 +82,14 @@ fun Settings(
     }
 }
 
-/** Layar Bookmark, Riwayat, atau Unduhan. */
+private fun clearData(context: Context, site: SiteViewModel, kinds: Int) {
+    if (kinds and CLEAR_HISTORY != 0) HistoryStore.of(context).clear()
+    // Cache milik seluruh aplikasi, jadi cukup lewat WebView sementara.
+    if (kinds and CLEAR_CACHE != 0) WebView(context).apply { clearCache(true) }.destroy()
+    if (kinds and CLEAR_COOKIES != 0) site.clearData(permissions = kinds == CLEAR_ALL)
+}
+
+/** Layar Halaman, Unduhan, Akun, atau Log. */
 @Composable
 fun ListPage(
     viewModel: BrowserViewModel,
@@ -93,19 +106,19 @@ fun ListPage(
         onOverlay(Overlay.NONE)
     }
     val title = when (page) {
-        Overlay.BOOKMARKS -> R.string.bookmarks
-        Overlay.HISTORY -> R.string.history
+        Overlay.BOOKMARKS -> R.string.pages
+        Overlay.ACCOUNTS -> R.string.accounts
         Overlay.LOG -> R.string.log
         else -> R.string.downloads
     }
-    // Riwayat dan Log dibuka dari Pengaturan, jadi ditutup kembali ke sana.
-    val fromSettings = page == Overlay.HISTORY || page == Overlay.LOG
+    // Akun dan Log dibuka dari Pengaturan, jadi ditutup kembali ke sana.
+    val fromSettings = page == Overlay.ACCOUNTS || page == Overlay.LOG
     val back = if (fromSettings) Overlay.SETTINGS else Overlay.NONE
     AppTheme(state.isPrivate) {
         ListScreen(stringResource(title), onClose = { onOverlay(back) }) {
             when (page) {
-                Overlay.BOOKMARKS -> BookmarkList(start, state.isPrivate, listBottomSpace(), open)
-                Overlay.HISTORY -> HistoryList(listBottomSpace(), open)
+                Overlay.BOOKMARKS -> PagesList(start, state.isPrivate, listBottomSpace(), open)
+                Overlay.ACCOUNTS -> AccountList(listBottomSpace())
                 Overlay.LOG -> LogList(listBottomSpace()) {
                     AppLog.setDeveloper(context, false)
                     onOverlay(Overlay.SETTINGS)

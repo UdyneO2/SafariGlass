@@ -15,7 +15,7 @@ import com.udyne.browser.ui.components.slide
 import com.udyne.browser.start.SheetHeader
 import com.udyne.browser.ui.components.BottomTabItem
 import com.udyne.browser.ui.components.LiquidBottomTabs
-import com.udyne.browser.ui.components.dotPattern
+import com.udyne.browser.ui.components.softGlow
 import com.udyne.browser.ui.theme.barColors
 import com.udyne.browser.ui.theme.fdp
 
@@ -74,7 +74,7 @@ fun SettingsScreen(
     }
 }
 
-/** Layar daftar penuh tanpa kapsul tab: Bookmark, Riwayat, Unduhan. */
+/** Layar daftar penuh tanpa kapsul tab: Halaman, Unduhan, Akun, Log. */
 @Composable
 fun ListScreen(title: String, onClose: () -> Unit, content: @Composable () -> Unit) {
     BackHandler(onBack = onClose)
@@ -92,7 +92,7 @@ private fun Page(
         modifier
             .fillMaxSize()
             .background(barColors.grouped)
-            .dotPattern()
+            .softGlow()
             .statusBarsPadding()
             .imePadding(),
     ) {

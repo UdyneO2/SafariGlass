@@ -11,10 +11,12 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -22,6 +24,7 @@ import com.udyne.browser.R
 import com.udyne.browser.browser.AgentChoice
 import com.udyne.browser.browser.SearchEngine
 import com.udyne.browser.data.BrowsingPrefs
+import com.udyne.browser.player.videoPlayers
 import com.udyne.browser.ui.components.GroupedCard
 import com.udyne.browser.ui.components.IosField
 import com.udyne.browser.ui.theme.barColors
@@ -48,6 +51,8 @@ fun AdvancedTab(
         }
         Heading(R.string.user_agent)
         UserAgentSetting(prefs, onChange)
+        Heading(R.string.external_player_heading)
+        PlayerSetting(prefs, onChange)
     }
 }
 
@@ -75,6 +80,18 @@ private fun UserAgentSetting(prefs: BrowsingPrefs, onChange: (BrowsingPrefs) -> 
             stringResource(R.string.user_agent),
         )
     }
+}
+
+@Composable
+private fun PlayerSetting(prefs: BrowsingPrefs, onChange: (BrowsingPrefs) -> Unit) {
+    val context = LocalContext.current
+    val players = remember { context.videoPlayers() }
+    val labels = listOf(stringResource(R.string.always_ask)) + players.map { it.label }
+    val selected = players.indexOfFirst { it.packageName == prefs.player } + 1
+    ChoiceCard(labels, selected) {
+        onChange(prefs.copy(player = players.getOrNull(it - 1)?.packageName.orEmpty()))
+    }
+    Note(R.string.external_player_note)
 }
 
 /** Daftar pilihan tunggal dengan centang. */

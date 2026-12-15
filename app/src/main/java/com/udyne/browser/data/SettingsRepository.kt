@@ -37,6 +37,7 @@ class SettingsRepository(private val context: Context) {
     private val engine = stringPreferencesKey("search_engine")
     private val agent = stringPreferencesKey("user_agent")
     private val customAgent = stringPreferencesKey("custom_user_agent")
+    private val player = stringPreferencesKey("external_player")
     private val desktop = booleanPreferencesKey("desktop_mode")
     private val favoriteList = stringPreferencesKey("favorites")
     private val dns = stringPreferencesKey("dns")
@@ -59,6 +60,7 @@ class SettingsRepository(private val context: Context) {
             engine = parseChoice(it[engine], SearchEngine.GOOGLE),
             agent = parseChoice(it[agent], AgentChoice.DEFAULT),
             customAgent = it[customAgent].orEmpty(),
+            player = it[player].orEmpty(),
         )
     }
     val desktopMode = preferences.map { it[desktop] ?: false }
@@ -83,6 +85,7 @@ class SettingsRepository(private val context: Context) {
             it[engine] = value.engine.name
             it[agent] = value.agent.name
             it[customAgent] = value.customAgent
+            it[player] = value.player
         }
     }
 

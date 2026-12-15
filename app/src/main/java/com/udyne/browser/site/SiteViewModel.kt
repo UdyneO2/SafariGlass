@@ -119,10 +119,12 @@ class SiteViewModel(application: Application) : AndroidViewModel(application), S
     }
 
     /** Menghapus cookie, penyimpanan web, dan semua izin yang tersimpan. */
-    fun clearData() {
+    /** [permissions] juga mengembalikan semua izin situs ke bawaan. */
+    fun clearData(permissions: Boolean) {
         CookieManager.getInstance().removeAllCookies(null)
         WebStorage.getInstance().deleteAllData()
         GeolocationPermissions.getInstance().clearAll()
+        if (!permissions) return
         mutablePolicies.value = SitePolicies()
         viewModelScope.launch { settings.setSitePolicies(SitePolicies()) }
     }
