@@ -10,7 +10,7 @@ Browser Android (Jetpack Compose + WebView) dengan UI bergaya Safari. Rencana le
 - 1.2: perbaikan crash saat membuka Bookmark dari halaman web (animasi tidak lagi menyentuh WebView) dan rotasi video layar penuh; latar gradasi lembut; info pengembang di Tentang; R8 dimatikan.
 - 1.2: layar "Halaman" (Bookmark, Halaman tersimpan, Riwayat); simpan halaman untuk offline; akun tersimpan dengan ekspor/impor terenkripsi; hapus data per jenis; pemutar video luar.
 - Pengaturan dirombak ringkas (kartu kaca tipis): tab Utama (pintasan 2×2 + accordion tertutup), Tampilan (pratinjau Beranda/Jelajah, bilah Bawah/Ringkas/Atas, skala teks), Mesin (chip, Tentang); kolom pencarian menyaring judul.
-- Extension Chrome tidak didukung: Android WebView tidak punya sistem extension.
+- Userscript (Mesin > Userscript): skrip JavaScript sendiri per pola situs, tanpa GM_*. Extension Chrome tidak didukung: Android WebView tidak punya sistem extension.
 - Tahap 0-2: kerangka, tema, URL bar, toolbar, WebView, start page (Favorit dan Atur Halaman Awal).
 - Pemblokir pelacak dasar dan Laporan Privasi; bisa dimatikan lewat menu AA.
 - Pengaturan situs (menu AA): JavaScript, pop-up, pindah situs, aplikasi lain, lokasi, kamera, mikrofon, unduhan; mode desktop; hapus data.
@@ -28,6 +28,7 @@ Browser Android (Jetpack Compose + WebView) dengan UI bergaya Safari. Rencana le
 - Video halaman bisa layar penuh (lanskap, bar sistem disembunyikan, tombol kembali untuk keluar).
 - Tombol kembali: mundur, lalu halaman awal, lalu tekan dua kali untuk keluar. Menu AA punya Layar penuh.
 - Privasi (Jangan lacak, blokir WebRTC lewat skrip), pilihan mesin pencari dan user agent, serta lokasi unduhan.
+- Ikon aplikasi adaptive (kompas).
 - Ikon bookmark bisa diganti teks/emoji atau gambar.
 - Mode dev tersembunyi: ketuk nomor versi 7x di Tentang untuk membuka Log. CI juga membuat APK release (lebih mulus daripada debug).
 - Kode Android dan Compose dikompilasi oleh CI (Android SDK); di sini hanya logika murni yang diuji di JVM.

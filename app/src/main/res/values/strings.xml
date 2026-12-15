@@ -193,4 +193,12 @@
     <string name="position_compact">Ringkas</string>
     <string name="text_scale">Skala teks</string>
     <string name="layout_more">Tata letak lainnya</string>
+    <string name="userscript">Userscript</string>
+    <string name="userscripts">Userscript</string>
+    <string name="manage">Kelola</string>
+    <string name="scripts_summary">Skrip JavaScript milikmu sendiri yang berjalan di situs yang cocok setelah halaman selesai dimuat.</string>
+    <string name="scripts_empty">Belum ada skrip.</string>
+    <string name="scripts_note">Tempel kode lengkap, termasuk header // ==UserScript== dengan @name dan @match; nama dan pola terisi otomatis. Fungsi GM_* tidak didukung. Skrip berjalan dengan hak penuh di halaman: pasang hanya yang kamu percaya.</string>
+    <string name="script_match_hint">Pola, mis. https://*.contoh.com/*</string>
+    <string name="script_code">Kode JavaScript</string>
 </resources>

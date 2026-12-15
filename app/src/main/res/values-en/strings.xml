@@ -194,4 +194,12 @@
     <string name="position_compact">Compact</string>
     <string name="text_scale">Text scale</string>
     <string name="layout_more">More layout options</string>
+    <string name="userscript">Userscript</string>
+    <string name="userscripts">Userscripts</string>
+    <string name="manage">Manage</string>
+    <string name="scripts_summary">Your own JavaScript that runs on matching sites after the page has loaded.</string>
+    <string name="scripts_empty">No scripts yet.</string>
+    <string name="scripts_note">Paste the full code, including the // ==UserScript== header with @name and @match; name and pattern fill in automatically. GM_* functions are not supported. Scripts run with full page access: only install ones you trust.</string>
+    <string name="script_match_hint">Pattern, e.g. https://*.example.com/*</string>
+    <string name="script_code">JavaScript code</string>
 </resources>

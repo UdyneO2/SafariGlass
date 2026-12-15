@@ -33,7 +33,7 @@ import com.udyne.browser.tabs.TabSwitcher
 import com.udyne.browser.ui.theme.PerambanTheme
 
 /** Layar penuh di atas tab. */
-enum class Overlay { NONE, SETTINGS, BOOKMARKS, DOWNLOADS, ACCOUNTS, LOG }
+enum class Overlay { NONE, SETTINGS, BOOKMARKS, DOWNLOADS, ACCOUNTS, SCRIPTS, LOG }
 
 @Composable
 fun BrowserRoute(viewModel: BrowserViewModel = viewModel()) {

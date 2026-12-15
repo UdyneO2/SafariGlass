@@ -1,6 +1,8 @@
 package com.udyne.browser.browser
 
 import android.graphics.Bitmap
+import com.udyne.browser.userscript.UserScriptStore
+import com.udyne.browser.userscript.UserScripts
 import android.net.Uri
 import android.net.http.SslError
 import android.webkit.SslErrorHandler
@@ -99,6 +101,13 @@ class PageClient(
         events.onPageStarted(url)
         // Halaman HTTP yang ditahan lewat jalur intercept tetap menampilkan pesannya.
         web.refuseHttp(url)
+    }
+
+    override fun onPageFinished(view: WebView, url: String) {
+        if (url.startsWith("http")) {
+            UserScripts.applicable(UserScriptStore.of(web.context).scripts.value, url)
+                .forEach { view.evaluateJavascript(UserScripts.wrap(it), null) }
+        }
     }
 
     override fun doUpdateVisitedHistory(view: WebView, url: String, isReload: Boolean) =

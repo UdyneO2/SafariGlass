@@ -3,6 +3,7 @@ package com.udyne.browser.settings
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Surface
+import androidx.compose.material3.TextButton
 import androidx.compose.ui.graphics.Color
 import com.udyne.browser.ui.components.CollapsibleSection
 import androidx.compose.foundation.rememberScrollState
@@ -37,6 +38,7 @@ fun AdvancedTab(
     onChange: (BrowsingPrefs) -> Unit,
     query: String,
     onLog: () -> Unit,
+    onScripts: () -> Unit,
     onToggleHttp: () -> Unit,
 ) {
     var about by rememberSaveable { mutableStateOf(false) }
@@ -58,6 +60,10 @@ fun AdvancedTab(
         }
         Card(R.string.user_agent, query) { UserAgentSetting(prefs, onChange) }
         Card(R.string.external_player_heading, query) { PlayerSetting(prefs, onChange) }
+        Card(R.string.userscripts, query) {
+            Note(R.string.scripts_summary)
+            TextButton(onClick = onScripts) { Text(stringResource(R.string.manage)) }
+        }
         val title = stringResource(R.string.tab_about)
         if (matches(query, title)) {
             CollapsibleSection(title, about, { about = !about }, R.drawable.ic_info) {

@@ -83,7 +83,7 @@ fun PagesList(
 
 private fun LazyListScope.header(title: Int, open: Int, bit: Int, onToggle: (Int) -> Unit) {
     item(key = "section$bit") {
-        SectionHeader(stringResource(title), open and bit != 0) { onToggle(bit) }
+        SectionHeader(stringResource(title), open and bit != 0, onToggle = { onToggle(bit) })
     }
 }
 

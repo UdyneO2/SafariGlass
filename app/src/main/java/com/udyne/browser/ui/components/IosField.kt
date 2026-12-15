@@ -26,12 +26,15 @@ fun IosField(
     modifier: Modifier = Modifier,
     isError: Boolean = false,
     secret: Boolean = false,
+    singleLine: Boolean = true,
+    minLines: Int = 1,
 ) {
     val colors = MaterialTheme.colorScheme
     BasicTextField(
         value = value,
         onValueChange = onValueChange,
-        singleLine = true,
+        singleLine = singleLine,
+        minLines = minLines,
         visualTransformation = if (secret) PasswordVisualTransformation()
         else VisualTransformation.None,
         keyboardOptions = KeyboardOptions(
@@ -49,10 +52,10 @@ fun IosField(
             ) {
                 Box(
                     contentAlignment = Alignment.CenterStart,
-                    modifier = Modifier.heightIn(min = 38.fdp).padding(horizontal = 10.fdp),
+                    modifier = Modifier.heightIn(min = 38.fdp).padding(horizontal = 10.fdp, vertical = 4.fdp),
                 ) {
                     if (value.isEmpty()) {
-                        Text(placeholder, color = colors.onSurfaceVariant, maxLines = 1)
+                        Text(placeholder, color = colors.onSurfaceVariant, maxLines = if (singleLine) 1 else 2)
                     }
                     input()
                 }

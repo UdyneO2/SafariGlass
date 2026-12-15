@@ -26,6 +26,7 @@ import com.udyne.browser.settings.TAB_DISPLAY
 import com.udyne.browser.settings.TAB_GENERAL
 import com.udyne.browser.settings.listBottomSpace
 import com.udyne.browser.site.CLEAR_ALL
+import com.udyne.browser.userscript.UserScriptList
 import com.udyne.browser.site.CLEAR_CACHE
 import com.udyne.browser.site.CLEAR_COOKIES
 import com.udyne.browser.site.CLEAR_HISTORY
@@ -73,6 +74,7 @@ fun Settings(
                 TAB_DISPLAY -> DisplayTab()
                 else -> AdvancedTab(allowHttp, prefs, viewModel::setBrowsing, query,
                     onLog = { onOverlay(Overlay.LOG) },
+                    onScripts = { onOverlay(Overlay.SCRIPTS) },
                 ) { viewModel.setAllowHttp(!allowHttp) }
             }
         }
@@ -105,17 +107,19 @@ fun ListPage(
     val title = when (page) {
         Overlay.BOOKMARKS -> R.string.pages
         Overlay.ACCOUNTS -> R.string.accounts
+        Overlay.SCRIPTS -> R.string.userscripts
         Overlay.LOG -> R.string.log
         else -> R.string.downloads
     }
     // Akun dan Log dibuka dari Pengaturan, jadi ditutup kembali ke sana.
-    val fromSettings = page == Overlay.ACCOUNTS || page == Overlay.LOG
+    val fromSettings = page == Overlay.ACCOUNTS || page == Overlay.SCRIPTS || page == Overlay.LOG
     val back = if (fromSettings) Overlay.SETTINGS else Overlay.NONE
     AppTheme(state.isPrivate) {
         ListScreen(stringResource(title), onClose = { onOverlay(back) }) {
             when (page) {
                 Overlay.BOOKMARKS -> PagesList(start, state.isPrivate, listBottomSpace(), open)
                 Overlay.ACCOUNTS -> AccountList(listBottomSpace())
+                Overlay.SCRIPTS -> UserScriptList(listBottomSpace())
                 Overlay.LOG -> LogList(listBottomSpace()) {
                     AppLog.setDeveloper(context, false)
                     onOverlay(Overlay.SETTINGS)

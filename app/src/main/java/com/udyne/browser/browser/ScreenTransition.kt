@@ -24,7 +24,7 @@ data class Screen(val overlay: Overlay, val switching: Boolean) {
     val depth: Int
         get() = when (overlay) {
             Overlay.NONE -> if (switching) 1 else 0
-            Overlay.ACCOUNTS, Overlay.LOG -> 2
+            Overlay.ACCOUNTS, Overlay.SCRIPTS, Overlay.LOG -> 2
             else -> 1
         }
 }
