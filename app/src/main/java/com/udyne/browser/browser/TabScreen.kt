@@ -298,8 +298,8 @@ private fun MediaDialog(web: WebController, context: Context, onDismiss: () -> U
     val title = stringResource(R.string.media_sources)
     when {
         resource != null -> ChoiceDialog(
-            resource.name,
-            listOf(
+            title = resource.name,
+            items = listOf(
                 ChoiceItem(stringResource(R.string.download)) { web.downloadFile(resource.url) },
                 ChoiceItem(stringResource(R.string.copy_link)) { copyText(context, resource.url) },
             ),
@@ -309,18 +309,19 @@ private fun MediaDialog(web: WebController, context: Context, onDismiss: () -> U
             },
         )
         found.isEmpty() -> ChoiceDialog(
-            title,
-            listOf(ChoiceItem(stringResource(R.string.media_none)) { }),
-            onDismiss,
+            title = title,
+            items = listOf(ChoiceItem(stringResource(R.string.media_none)) { }),
+            onDismiss = onDismiss,
         )
         else -> ChoiceDialog(
-            title,
-            found.asReversed().map { ChoiceItem("${it.kind.tag()}  ${it.name}") { chosen = it } },
-            onDismiss,
+            title = title,
+            items = found.asReversed().map { ChoiceItem("${it.kind.tag()}  ${it.name}") { chosen = it } },
+            onDismiss = onDismiss,
             closeOnPick = false,
         )
     }
 }
+
 
 private fun MediaKind.tag() = when (this) {
     MediaKind.VIDEO -> "VIDEO"
