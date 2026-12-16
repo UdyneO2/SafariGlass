@@ -115,8 +115,10 @@ fun TabScreen(
             ChoiceDialog(
                 stringResource(R.string.fill_account),
                 accounts.map { ChoiceItem(it.user) { fill(context, web, it) } },
-            ) { ui.choosing = null }
+                onDismiss = { ui.choosing = null },
+            )
         }
+
         if (ui.showMedia) MediaDialog(web, context) { ui.showMedia = false }
         val target by web.pressed.collectAsStateWithLifecycle()
         target?.let { PressMenu(it, state.isPrivate, viewModel, web, context) { web.pressed.value = null } }
