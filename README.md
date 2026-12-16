@@ -15,7 +15,7 @@ Browser Android dengan UI bergaya Safari, dibangun dengan Jetpack Compose dan We
 - WebView memenuhi layar, dengan bilah melayang di atasnya. Bilah bawah mengecil jadi pill saat halaman di-scroll.
 - Tiga gaya bilah: Bawah, Atas, dan Ringkas (tombol Aa bulat, pill alamat, tombol muat ulang bulat, semuanya kaca). Toolbar bisa diatur sendiri, maksimal beberapa tombol, dan tombol Tab selalu ada.
 - Bilah berbahan liquid glass di atas halaman awal (blur dan bias tepi di Android 12 dan 13 ke atas). Di atas halaman web warnanya buram tanpa blur supaya WebView tidak berkedip.
-- Tarik ke bawah untuk muat ulang, garis kemajuan memuat, cari di halaman, dan menu tekan-lama pada tautan dan gambar (buka di tab baru, salin, bagikan, simpan gambar).
+- Garis kemajuan memuat, cari di halaman, dan menu tekan-lama pada tautan dan gambar (buka di tab baru, salin, bagikan, simpan gambar).
 - Halaman error punya tombol Coba lagi dan, bila ada salinan offline, Buka halaman tersimpan.
 - Video bisa layar penuh (lanskap, bar sistem tersembunyi, tombol kembali untuk keluar) dan PiP saat tombol rumah ditekan. Audio bisa terus berjalan di latar dengan notifikasi untuk berhenti. Sebagian situs, termasuk YouTube, tetap bisa menjedanya.
 - Tombol kembali mundur dulu, lalu ke halaman awal, lalu perlu ditekan dua kali untuk keluar.

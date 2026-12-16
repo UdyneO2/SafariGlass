@@ -47,7 +47,6 @@ dependencies {
     implementation(libs.lifecycle.runtime.compose)
     implementation(libs.datastore.preferences)
     implementation(libs.webkit)
-    implementation(libs.swiperefresh)
     implementation(libs.core.ktx)
     implementation(libs.backdrop)
     testImplementation(libs.junit)

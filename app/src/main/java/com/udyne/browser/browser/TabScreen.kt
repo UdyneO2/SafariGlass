@@ -118,7 +118,6 @@ fun TabScreen(
                 onDismiss = { ui.choosing = null },
             )
         }
-
         if (ui.showMedia) MediaDialog(web, context) { ui.showMedia = false }
         val target by web.pressed.collectAsStateWithLifecycle()
         target?.let { PressMenu(it, state.isPrivate, viewModel, web, context) { web.pressed.value = null } }
@@ -300,8 +299,8 @@ private fun MediaDialog(web: WebController, context: Context, onDismiss: () -> U
     val title = stringResource(R.string.media_sources)
     when {
         resource != null -> ChoiceDialog(
-            title = resource.name,
-            items = listOf(
+            resource.name,
+            listOf(
                 ChoiceItem(stringResource(R.string.download)) { web.downloadFile(resource.url) },
                 ChoiceItem(stringResource(R.string.copy_link)) { copyText(context, resource.url) },
             ),
@@ -311,19 +310,18 @@ private fun MediaDialog(web: WebController, context: Context, onDismiss: () -> U
             },
         )
         found.isEmpty() -> ChoiceDialog(
-            title = title,
-            items = listOf(ChoiceItem(stringResource(R.string.media_none)) { }),
-            onDismiss = onDismiss,
+            title,
+            listOf(ChoiceItem(stringResource(R.string.media_none)) { }),
+            onDismiss,
         )
         else -> ChoiceDialog(
-            title = title,
-            items = found.asReversed().map { ChoiceItem("${it.kind.tag()}  ${it.name}") { chosen = it } },
-            onDismiss = onDismiss,
+            title,
+            found.asReversed().map { ChoiceItem("${it.kind.tag()}  ${it.name}") { chosen = it } },
+            onDismiss,
             closeOnPick = false,
         )
     }
 }
-
 
 private fun MediaKind.tag() = when (this) {
     MediaKind.VIDEO -> "VIDEO"

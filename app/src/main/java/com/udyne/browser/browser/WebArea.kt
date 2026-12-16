@@ -1,8 +1,6 @@
 package com.udyne.browser.browser
 
-import android.content.Context
 import androidx.compose.foundation.background
-import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -48,7 +46,7 @@ fun BrowserScreen(
         // Halaman mulai di bawah status bar; insetnya nol saat layar penuh.
         val below = Modifier.fillMaxSize().statusBarsPadding().padding(top = topSpace)
         val page = if (editing) below else below.imePadding()
-        AndroidView(factory = { refreshable(it, web) }, modifier = page)
+        AndroidView(factory = { web.detachedView() }, modifier = page)
         // Hanya konten Compose yang direkam untuk kaca; merekam WebView membuatnya berkedip.
         if (!showsPage) {
             val bottom = with(LocalDensity.current) { barHeight.toDp() }
@@ -74,15 +72,5 @@ fun BrowserScreen(
                 )
             }
         }
-    }
-}
-
-/** Tarik ke bawah untuk memuat ulang; aktif hanya saat halaman berada di paling atas. */
-private fun refreshable(context: Context, web: WebController) = SwipeRefreshLayout(context).apply {
-    addView(web.detachedView())
-    setOnChildScrollUpCallback { _, _ -> web.webView.scrollY > 0 }
-    setOnRefreshListener {
-        web.reload()
-        isRefreshing = false
     }
 }
