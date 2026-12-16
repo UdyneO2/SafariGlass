@@ -12,5 +12,5 @@ dependencyResolutionManagement {
         mavenCentral()
     }
 }
-rootProject.name = "SafariBrowserMVP"
+rootProject.name = "Peramban"
 include(":app")
