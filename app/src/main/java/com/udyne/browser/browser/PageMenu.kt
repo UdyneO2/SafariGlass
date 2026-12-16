@@ -72,6 +72,13 @@ private fun MenuRows(info: MenuInfo, actions: BrowserActions, choose: (() -> Uni
         MenuRow(R.string.download_many, R.drawable.ic_download) { choose(actions.downloadMany) }
         MenuRow(R.string.save_page, R.drawable.ic_download) { choose(actions.savePage) }
         MenuRow(R.string.external_player, R.drawable.ic_share) { choose(actions.playExternal) }
+        MenuRow(
+            if (info.translated) R.string.show_original else R.string.translate_page,
+            R.drawable.ic_globe,
+            info.translated,
+        ) { choose(actions.translate) }
+        MenuRow(R.string.picture_in_picture, R.drawable.ic_desktop) { choose(actions.pip) }
+        MenuRow(R.string.media_sources, R.drawable.ic_download) { choose(actions.showMedia) }
         MenuRow(R.string.find_in_page, R.drawable.ic_search) { choose(actions.findInPage) }
         MenuRow(R.string.reader_mode, R.drawable.ic_bookmarks) { choose(actions.reader) }
         MenuRow(R.string.fill_account, R.drawable.ic_lock) { choose(actions.fillAccount) }

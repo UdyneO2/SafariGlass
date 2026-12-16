@@ -36,7 +36,7 @@ fun CompactBar(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     SiteLabel(state, MaterialTheme.typography.bodyMedium)
                 }
-                if (state.isLoading) LoadingLine(state.progress)
+                if (state.isLoading) LoadingLine(state.progress, Modifier.matchParentSize())
             }
         }
         GlassSurface(Modifier.size(44.fdp)) { ReloadButton(state, actions) }

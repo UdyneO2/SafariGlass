@@ -23,7 +23,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.udyne.browser.R
 import com.udyne.browser.browser.toast
+import com.udyne.browser.browser.IncomingLinks
 import com.udyne.browser.download.DownloadItem
+import com.udyne.browser.download.Hls
 import com.udyne.browser.download.DownloadState
 import com.udyne.browser.download.Downloads
 import com.udyne.browser.download.formatBytes
@@ -56,12 +58,23 @@ private fun DownloadRow(item: DownloadItem, downloads: Downloads) {
     GroupedCard {
         Column(Modifier.padding(start = 16.fdp, end = 8.fdp, top = 12.fdp)) {
             Text(item.name, maxLines = 1, overflow = TextOverflow.MiddleEllipsis)
+            val size = if (Hls.isPlaylistUrl(item.url)) {
+                stringResource(R.string.segments_progress, item.done, item.total)
+            } else {
+                formatBytes(item.done) + " / " + formatBytes(item.total)
+            }
             Text(
-                stringResource(label(item.state)) + "  " + formatBytes(item.done) +
-                    " / " + formatBytes(item.total),
+                stringResource(label(item.state)) + "  " + size,
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+            item.resumable?.let {
+                Text(
+                    stringResource(if (it) R.string.can_resume else R.string.cannot_resume),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
             if (item.state != DownloadState.DONE && item.total > 0) {
                 val progress by animateFloatAsState(
                     item.done.toFloat() / item.total, tween(MOTION_MS), label = "progress",
@@ -92,6 +105,14 @@ private fun DownloadActions(item: DownloadItem, downloads: Downloads) {
             DownloadState.DONE -> TextButton(onClick = { context.open(item) }) {
                 Text(stringResource(R.string.open))
             }
+        }
+        val stale = item.state == DownloadState.PAUSED || item.state == DownloadState.FAILED
+        if (stale && item.referrer.startsWith("http")) {
+            TextButton(onClick = {
+                downloads.startRefresh(item.id)
+                context.toast(R.string.update_link_hint)
+                IncomingLinks.open(item.referrer)
+            }) { Text(stringResource(R.string.update_link)) }
         }
         TextButton(onClick = { downloads.remove(item.id) }) {
             val text = if (item.state == DownloadState.DONE) R.string.delete else R.string.cancel

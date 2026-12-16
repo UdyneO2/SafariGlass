@@ -19,6 +19,7 @@ data class MenuInfo(
     val textZoom: Int,
     val desktop: Boolean,
     val blocking: Boolean,
+    val translated: Boolean = false,
 )
 
 data class BrowserActions(
@@ -46,6 +47,10 @@ data class BrowserActions(
     val home: () -> Unit = { },
     val playExternal: () -> Unit = { },
     val findInPage: () -> Unit = { },
+    val showMedia: () -> Unit = { },
+    val pip: () -> Unit = { },
+    val translate: () -> Unit = { },
+    val switchTab: (Int) -> Unit = { },
     val reader: () -> Unit = { },
     val fillAccount: () -> Unit = { },
     val toggleDesktop: () -> Unit,

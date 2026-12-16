@@ -94,7 +94,12 @@ private fun FindButton(icon: Int, rotation: Float, description: Int, onClick: ()
 class ChoiceItem(val label: String, val run: () -> Unit)
 
 @Composable
-fun ChoiceDialog(title: String, items: List<ChoiceItem>, onDismiss: () -> Unit) {
+fun ChoiceDialog(
+    title: String,
+    items: List<ChoiceItem>,
+    onDismiss: () -> Unit,
+    closeOnPick: Boolean = true,
+) {
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(title, maxLines = 2, overflow = TextOverflow.Ellipsis) },
@@ -103,7 +108,7 @@ fun ChoiceDialog(title: String, items: List<ChoiceItem>, onDismiss: () -> Unit) 
                 items.forEach { item ->
                     TextButton(
                         onClick = {
-                            onDismiss()
+                            if (closeOnPick) onDismiss()
                             item.run()
                         },
                         modifier = Modifier.fillMaxWidth(),

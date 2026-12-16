@@ -1,8 +1,9 @@
-# Rencana: Browser Android bergaya Safari (Jetpack Compose)
+# Rencana: browser Android bergaya Safari (Jetpack Compose)
 
-Sumber desain: Figma "iOS Browser UI Kits (Safari & Chrome)", file key `X3qqQBVXcLSaurC1lvgXZx`.
+Sumber desain: Figma "iOS Browser UI Kits (Safari & Chrome)", file key `X3qqQBVXcLSaurC1lvgXZx`. Fitur yang sudah jadi tercatat di `README.md`.
 
-## 1. Keputusan yang sudah disepakati
+## 1. Keputusan awal
+
 | # | Keputusan |
 |---|---|
 | 1 | Browser sungguhan: UI Compose, isi halaman dimuat `WebView` |
@@ -10,45 +11,51 @@ Sumber desain: Figma "iOS Browser UI Kits (Safari & Chrome)", file key `X3qqQBVX
 | 3 | Project Gradle lengkap dan workflow GitHub Actions untuk APK |
 | 4 | Status bar, keyboard, dan share sheet memakai bawaan Android |
 | 5 | Ikon open-source yang paling mirip, nama aplikasi sendiri, logo pihak ketiga diganti placeholder |
-| 6 | Base width 393 (sesuai frame Figma) |
+| 6 | Base width 393 sesuai frame Figma |
 
-## 2. Usulan yang belum dikonfirmasi
-| # | Usulan |
-|---|---|
-| A | History, bookmark, reading list, dan daftar tab disimpan lokal (Room); setelan di DataStore |
-| B | Teks yang bukan URL dicari lewat Google, bisa diganti di setelan |
-| C | Mode private tidak menulis history; cookie dan cache dipisah jika perangkat mendukung profil WebView, jika tidak, dihapus saat tab private ditutup |
-| D | Package sementara `com.udyne.browser`, minSdk 26 |
-| E | Tanpa iCloud Tabs, Shared with You, dan sinkronisasi (tidak ada padanan lokal) |
+## 2. Usulan awal dan hasilnya
 
-## 3. Layar Safari (dari nama frame Figma)
-- Start page, Customize Start Page
-- Browsing: URL bar normal, mengecil saat scroll, multi tab, private
-- Tab overview: satu tab, banyak tab, tab groups, private tanpa tab
-- Bookmarks: daftar, edit, edit folder
-- Reading list: kosong, berisi, mode pilih
-- History: daftar, edit, hapus history
-- Share: memakai share sheet Android (keputusan 4); aksi khusus browser masuk menu sendiri
-
-## 4. Arsitektur
-- Satu modul `app`, paket per fitur: `theme`, `components`, `browser`, `tabs`, `library`, `data`
-- MVVM: `ViewModel` + `StateFlow`, repository di atas Room dan DataStore
-- `rememberSaveable` untuk state UI sementara; data penting di `ViewModel`/database
-- Komposable maksimal 50 baris
-- Token warna, teks, dan ukuran diambil dari Figma per frame
-
-## 5. Tahapan
-| Tahap | Isi | Selesai jika |
+| # | Usulan | Hasil |
 |---|---|---|
-| 0 | Kerangka project, tema, ikon, workflow | APK kosong berhasil dibangun |
-| 1 | URL bar, toolbar, `WebView` | Bisa buka situs, back, forward, muat ulang |
-| 2 | Start page | Sama dengan frame light dan dark |
-| 3 | Tab dan mode private | Buat, pindah, tutup tab; data bertahan setelah restart |
-| 4 | Bookmarks, reading list, history | Tambah, edit, hapus berfungsi |
-| 5 | Poles: animasi, sheet, menu, tablet | Dicek di layar kecil, 393dp, dan tablet |
-| 6 | Chrome | Rencana terpisah |
+| A | History, bookmark, dan daftar tab disimpan lokal dengan Room, setelan di DataStore | Setelan di DataStore. Riwayat, bookmark, akun, dan unduhan disimpan di file teks sendiri, tanpa Room |
+| B | Teks yang bukan URL dicari lewat Google, bisa diganti | Jadi: mesin pencari bisa dipilih di Pengaturan > Engine |
+| C | Mode private tidak menulis riwayat, dan cookie dipisah bila WebView mendukung profil | Jadi. Bila tidak didukung, cookie dihapus saat tab private terakhir ditutup |
+| D | Package `com.udyne.browser`, minSdk 26 | Jadi |
+| E | Tanpa iCloud Tabs, Shared with You, dan sinkronisasi | Tetap. Pengganti lokalnya ekspor dan impor akun terenkripsi |
+
+Reading list digantikan oleh Halaman tersimpan yang bisa dibuka offline.
+
+## 3. Arsitektur
+
+- Satu modul `app`, paket per fitur, misalnya `browser`, `tabs`, `settings`, `download`, `accounts`, `userscript`, `site`, dan `data`.
+- MVVM: `ViewModel` dengan `StateFlow`, repository di atas DataStore dan file lokal.
+- `rememberSaveable` untuk state UI sementara. Data penting disimpan di `ViewModel` atau file.
+- Komposable dijaga tidak lebih dari kira-kira 50 baris.
+- Logika yang tidak butuh Android dipisah ke file murni supaya bisa diuji di JVM, misalnya aturan iklan, playlist HLS, dan pencocokan akun.
+- WebView tidak boleh menerima animasi alpha, geser, atau skala, dan tidak boleh direkam ke backdrop kaca. Keduanya pernah membuat layar berkedip dan diduga memicu crash.
+
+## 4. Tahapan
+
+| Tahap | Isi | Status |
+|---|---|---|
+| 0 | Kerangka project, tema, ikon, workflow | Selesai |
+| 1 | URL bar, toolbar, `WebView` | Selesai |
+| 2 | Start page | Selesai, dengan latar gradasi, polos, atau foto |
+| 3 | Tab dan mode private | Selesai, termasuk pemulihan tab dan grup tab |
+| 4 | Bookmark, halaman tersimpan, riwayat | Selesai, digabung di layar Halaman |
+| 5 | Poles: animasi, menu, pengaturan | Berjalan. Pengaturan sudah dirombak ringkas, tablet belum dicek |
+| 6 | Tambahan di luar rencana awal | Selesai: unduhan multipart dan HLS, userscript, pemblokir iklan, PiP dan audio latar, terjemah, mode baca, akun |
+| 7 | Chrome | Belum, rencana terpisah |
+
+## 5. Berikutnya
+
+- Cek di perangkat nyata untuk hal yang belum pernah dijalankan: rotasi video, halaman offline, impor akun, userscript, PiP, audio latar, dan pemblokir iklan pada situs besar.
+- Sinkronisasi antar perangkat lewat berkas cadangan.
+- Saran saat mengetik di kolom alamat (riwayat, bookmark, pintasan mesin pencari).
+- Tablet dan layar lebar.
 
 ## 6. Verifikasi dan batasan
-- Lingkungan kerja Claude tidak bisa mengunduh Android SDK dan Gradle dependencies, jadi build dilakukan di GitHub Actions. Log error dikirim balik untuk diperbaiki.
-- Tampilan dicocokkan lewat screenshot dari perangkat Anda terhadap frame Figma.
-- Kode sebelumnya (`BrowserUI-Compose.zip`) disusun tanpa melihat desain; tidak dipakai sebagai dasar tampilan.
+
+- Lingkungan kerja Claude tidak bisa membangun Android, jadi kompilasi terjadi di GitHub Actions. Log error dari CI dikirim balik untuk diperbaiki.
+- Tes JVM hanya mencakup logika murni. Tampilan dicocokkan lewat screenshot dari perangkatmu terhadap frame Figma.
+- Kode awal (`BrowserUI-Compose.zip`) disusun tanpa melihat desain dan tidak dipakai sebagai dasar tampilan.

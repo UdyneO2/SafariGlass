@@ -105,6 +105,7 @@ private fun Switcher(viewModel: BrowserViewModel, tabs: List<Tab>, active: Tab, 
             viewModel.openTab(it, "")
             onClose()
         },
+        setGroup = { tab, name -> viewModel.setGroup(tab.id, name) },
         closeAll = { isPrivate ->
             viewModel.closeAll(isPrivate)
             onClose()
@@ -120,7 +121,8 @@ private fun Switcher(viewModel: BrowserViewModel, tabs: List<Tab>, active: Tab, 
         },
     )
     BackHandler(onBack = onClose)
-    AppTheme(active.isPrivate) { TabSwitcher(tabs, active.id, active.isPrivate, actions) }
+    val groups by viewModel.groups.collectAsStateWithLifecycle()
+    AppTheme(active.isPrivate) { TabSwitcher(tabs, active.id, active.isPrivate, groups, actions) }
 }
 
 /** Mode private selalu memakai tampilan gelap, termasuk ikon status bar. */

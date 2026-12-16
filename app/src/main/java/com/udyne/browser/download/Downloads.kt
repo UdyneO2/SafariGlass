@@ -16,6 +16,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
 private const val TICK_MS = 1_000L
+/** Seberapa lama unduhan berikutnya masih dianggap pengganti tautan lama. */
+private const val REFRESH_WINDOW_MS = 10 * 60_000L
 private const val PARTS_KEY = "parts"
 private const val ACTIVE_KEY = "active"
 private const val FOLDER_KEY = "folder"
@@ -23,7 +25,7 @@ private const val FOLDER_KEY = "folder"
 /** Antrean unduhan untuk seluruh proses; jumlah file aktif dibatasi [maxActive]. */
 class Downloads private constructor(private val context: Context) {
     private class Job(var item: DownloadItem, var parts: List<Part>, var etag: String) {
-        var engine: SegmentedDownload? = null
+        var engine: Stoppable? = null
     }
 
     private val prefs = context.getSharedPreferences("downloads", Context.MODE_PRIVATE)
@@ -71,7 +73,27 @@ class Downloads private constructor(private val context: Context) {
         prefs.edit().putString(FOLDER_KEY, tree).apply()
     }
 
-    fun enqueue(url: String, referrer: String, disposition: String?, mime: String?, private: Boolean) {
+    /** Unduhan yang tautannya sedang diperbarui: unduhan berikutnya dari browser menggantikannya. */
+    private val mutableRefreshing = MutableStateFlow<Long?>(null)
+    val refreshing = mutableRefreshing.asStateFlow()
+
+    private var refreshStarted = 0L
+
+    fun startRefresh(id: Long) {
+        refreshStarted = System.currentTimeMillis()
+        mutableRefreshing.value = id
+    }
+
+    fun cancelRefresh() {
+        mutableRefreshing.value = null
+    }
+
+    /** true bila unduhan ini mengganti tautan unduhan lama, bukan membuat yang baru. */
+    fun enqueue(url: String, referrer: String, disposition: String?, mime: String?, private: Boolean): Boolean {
+        val target = mutableRefreshing.value
+        mutableRefreshing.value = null
+        val fresh = System.currentTimeMillis() - refreshStarted < REFRESH_WINDOW_MS
+        if (target != null && fresh && replaceLink(target, url, referrer)) return true
         val name = safeFileName(URLUtil.guessFileName(url, disposition, mime))
         synchronized(this) {
             var id = System.currentTimeMillis()
@@ -84,6 +106,22 @@ class Downloads private constructor(private val context: Context) {
         changed()
         startService()
         pump()
+        return false
+    }
+
+    private fun replaceLink(id: Long, url: String, referrer: String): Boolean {
+        val found = synchronized(this) {
+            val job = jobs[id] ?: return@synchronized false
+            if (job.item.state == DownloadState.DONE || job.engine != null) return@synchronized false
+            job.item = job.item.copy(url = url, referrer = referrer, state = DownloadState.QUEUED)
+            true
+        }
+        if (found) {
+            changed()
+            startService()
+            pump()
+        }
+        return found
     }
 
     fun pause(id: Long) = update(id) { job ->
@@ -138,12 +176,17 @@ class Downloads private constructor(private val context: Context) {
     }
 
     private fun start(job: Job) {
-        val engine = SegmentedDownload(
-            job.item.url, headers(job.item), part(job.item.id), DnsSwitcher.javaProxy,
-        )
+        val hls = Hls.isPlaylistUrl(job.item.url)
+        val engine: Stoppable = if (hls) {
+            HlsDownload(job.item.url, headers(job.item), part(job.item.id), DnsSwitcher.javaProxy)
+        } else {
+            SegmentedDownload(job.item.url, headers(job.item), part(job.item.id), DnsSwitcher.javaProxy)
+        }
         job.engine = engine
         job.item = job.item.copy(state = DownloadState.RUNNING)
-        thread { run(job, engine) }
+        thread {
+            if (engine is HlsDownload) runHls(job, engine) else run(job, engine as SegmentedDownload)
+        }
         tick()
     }
 
@@ -174,6 +217,39 @@ class Downloads private constructor(private val context: Context) {
         }
     }
 
+    private fun runHls(job: Job, engine: HlsDownload) {
+        val id = job.item.id
+        try {
+            val playlist = engine.load()
+            val count = playlist.segments.size.toLong()
+            synchronized(this) {
+                // Playlist berubah (misalnya siaran langsung): mulai dari awal.
+                if (job.parts.singleOrNull()?.length != count) {
+                    job.parts = listOf(Part(0, count - 1))
+                    part(id).delete()
+                }
+                val fragmented = playlist.init != null
+                job.item = job.item.copy(
+                    name = Hls.outputName(job.item.name, fragmented),
+                    mime = if (fragmented) "video/mp4" else "video/mp2t",
+                    total = count,
+                    resumable = true,
+                )
+            }
+            if (engine.run(playlist, job.parts.first())) finish(job)
+        } catch (_: IOException) {
+            fail(job)
+        } catch (_: RuntimeException) {
+            fail(job)
+        } finally {
+            synchronized(this) {
+                job.engine = null
+                if (id !in jobs) part(id).delete()
+            }
+            pump()
+        }
+    }
+
     private fun prepare(job: Job, engine: SegmentedDownload) {
         val temp = part(job.item.id)
         if (job.parts.isNotEmpty()) {
@@ -187,17 +263,20 @@ class Downloads private constructor(private val context: Context) {
         synchronized(this) {
             job.parts = planParts(probe.total, mutableParts.value, probe.ranges)
             job.etag = probe.etag.orEmpty()
-            job.item = job.item.copy(name = name ?: job.item.name, mime = mime, total = probe.total)
+            job.item = job.item.copy(
+                name = name ?: job.item.name, mime = mime, total = probe.total,
+                resumable = probe.ranges,
+            )
         }
     }
 
     private fun finish(job: Job) {
         val temp = part(job.item.id)
         if (synchronized(this) { job.item.id !in jobs }) return
+        val size = temp.length()
         val uri = FileSaver.save(context, temp, job.item.name, job.item.mime, mutableFolder.value)
         temp.delete()
         synchronized(this) {
-            val size = job.parts.sumOf { it.done }
             job.item = job.item.copy(
                 state = DownloadState.DONE, uri = uri.toString(), done = size, total = size,
             )

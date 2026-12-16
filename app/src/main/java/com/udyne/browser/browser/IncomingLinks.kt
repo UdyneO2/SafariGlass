@@ -15,6 +15,11 @@ object IncomingLinks {
         if (uri.scheme == "http" || uri.scheme == "https") mutablePending.value = uri.toString()
     }
 
+    /** Membuka [url] di tab baru dari dalam aplikasi sendiri. */
+    fun open(url: String) {
+        mutablePending.value = url
+    }
+
     fun consume() {
         mutablePending.value = null
     }

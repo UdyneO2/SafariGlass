@@ -53,10 +53,14 @@ class WebController(
     /** true selama pesan HTTP menutupi halaman lain yang masih termuat. */
     var coversPage = false
         private set
+    init {
+        AdBlock.ensureLoaded(context)
+    }
+
     private val client = PageClient(this, events, gate)
     val fullscreen = FullscreenVideo(context)
 
-    val webView = WebView(context).apply {
+    val webView = PlayableWebView(context).apply {
         if (isPrivate) {
             PrivateProfile.attach(this)
             settings.cacheMode = WebSettings.LOAD_NO_CACHE
@@ -82,6 +86,14 @@ class WebController(
 
     /** Tautan atau gambar yang sedang ditekan lama; null bila tidak ada. */
     val pressed = MutableStateFlow<PressTarget?>(null)
+
+    /** Video dan audio yang diminta halaman ini, untuk daftar Sumber media. */
+    val media = MutableStateFlow<List<MediaResource>>(emptyList())
+
+    fun sniff(url: String) {
+        val next = ResourceSniffer.add(media.value, url)
+        if (next !== media.value) media.value = next
+    }
 
     init {
         webView.setOnLongClickListener { onLongPress() }
@@ -119,6 +131,7 @@ class WebController(
     /** Terapkan setelan milik situs tujuan sebelum halamannya dimuat. */
     fun prepare(url: String) {
         coversPage = false
+        if (media.value.isNotEmpty() && url != webView.url) media.value = emptyList()
         client.expect(url)
         val host = Uri.parse(url).host?.let(SiteRules::hostKey)
         webView.settings.javaScriptEnabled =
@@ -239,8 +252,9 @@ class WebController(
     }
 
     private fun enqueue(url: String, disposition: String?, mime: String?) {
-        Downloads.of(context).enqueue(url, webView.url.orEmpty(), disposition, mime, isPrivate)
-        context.toast(R.string.download_started)
+        val replaced = Downloads.of(context)
+            .enqueue(url, webView.url.orEmpty(), disposition, mime, isPrivate)
+        context.toast(if (replaced) R.string.link_updated else R.string.download_started)
     }
 
     /** Unduhan tetap jalan walau izin notifikasi ditolak. */

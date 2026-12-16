@@ -5,6 +5,8 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Intent
 import android.net.Uri
+import com.udyne.browser.ui.components.rememberAppearance
+import java.util.Locale
 import android.view.ViewGroup
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -66,6 +68,7 @@ fun TabScreen(
     }
     val base = tabActions(viewModel, site, tab, web, context, navigate)
     val unlock = rememberDeviceLock()
+    val appearance = rememberAppearance()
     val actions = screenActions(base, ui, tab, context, navigate, prefs.engine, onOpen).copy(
         showTabs = onShowTabs,
         downloadMany = { web.webView.fileLinks { ui.links = it } },
@@ -74,6 +77,13 @@ fun TabScreen(
         savePage = { savePage(context, web, state.url, state.title) },
         playExternal = { web.webView.playExternally(prefs.player) },
         findInPage = { ui.finding = true },
+        showMedia = { ui.showMedia = true },
+        translate = {
+            val language = appearance.language.tag.ifEmpty { Locale.getDefault().language }
+            val target = Translate.original(state.url) ?: Translate.url(state.url, language)
+            if (target == null) context.toast(R.string.translate_unavailable) else navigate(target)
+        },
+        pip = { startPictureInPicture(context, web.webView) },
         reader = {
             web.webView.toggleReader { found ->
                 if (!found) context.toast(R.string.reader_unavailable)
@@ -107,6 +117,7 @@ fun TabScreen(
                 accounts.map { ChoiceItem(it.user) { fill(context, web, it) } },
             ) { ui.choosing = null }
         }
+        if (ui.showMedia) MediaDialog(web, context) { ui.showMedia = false }
         val target by web.pressed.collectAsStateWithLifecycle()
         target?.let { PressMenu(it, state.isPrivate, viewModel, web, context) { web.pressed.value = null } }
     }
@@ -165,6 +176,7 @@ private class TabUi(
     links: MutableState<List<String>?>,
     finding: MutableState<Boolean>,
     choosing: MutableState<List<Account>?>,
+    showMedia: MutableState<Boolean>,
 ) {
     var editing by editing
     var draft by draft
@@ -172,6 +184,7 @@ private class TabUi(
     var links by links
     var finding by finding
     var choosing by choosing
+    var showMedia by showMedia
 }
 
 @Composable
@@ -184,7 +197,8 @@ private fun rememberTabUi(id: Long): TabUi {
     val links = remember(id) { mutableStateOf<List<String>?>(null) }
     val finding = remember(id) { mutableStateOf(false) }
     val choosing = remember(id) { mutableStateOf<List<Account>?>(null) }
-    return remember(id) { TabUi(editing, draft, fullscreen, links, finding, choosing) }
+    val showMedia = remember(id) { mutableStateOf(false) }
+    return remember(id) { TabUi(editing, draft, fullscreen, links, finding, choosing, showMedia) }
 }
 
 private fun screenActions(
@@ -225,7 +239,7 @@ private fun menuInfo(viewModel: BrowserViewModel, context: Context, url: String)
     val desktop = hostOf(url)?.let { SiteRules.hostKey(it) in sites } ?: false
     val blocking by viewModel.blocking.collectAsStateWithLifecycle()
     val zoom by viewModel.textZoom.collectAsStateWithLifecycle()
-    return MenuInfo(url.isNotEmpty(), zoom, desktop, blocking)
+    return MenuInfo(url.isNotEmpty(), zoom, desktop, blocking, Translate.isTranslated(url))
 }
 
 @Composable
@@ -255,6 +269,7 @@ private fun tabActions(
         web.reload()
     },
     open = navigate,
+    switchTab = viewModel::cycleTab,
     toggleDesktop = {
         hostOf(tab.state.value.url)?.let {
             DesktopSites.of(context).toggle(it)
@@ -273,4 +288,42 @@ private fun shareUrl(context: Context, url: String) {
         .setType("text/plain")
         .putExtra(Intent.EXTRA_TEXT, url)
     context.startActivity(Intent.createChooser(send, null))
+}
+
+@Composable
+private fun MediaDialog(web: WebController, context: Context, onDismiss: () -> Unit) {
+    val found by web.media.collectAsStateWithLifecycle()
+    var chosen by remember { mutableStateOf<MediaResource?>(null) }
+    val resource = chosen
+    val title = stringResource(R.string.media_sources)
+    when {
+        resource != null -> ChoiceDialog(
+            resource.name,
+            listOf(
+                ChoiceItem(stringResource(R.string.download)) { web.downloadFile(resource.url) },
+                ChoiceItem(stringResource(R.string.copy_link)) { copyText(context, resource.url) },
+            ),
+            onDismiss = {
+                chosen = null
+                onDismiss()
+            },
+        )
+        found.isEmpty() -> ChoiceDialog(
+            title,
+            listOf(ChoiceItem(stringResource(R.string.media_none)) { }),
+            onDismiss,
+        )
+        else -> ChoiceDialog(
+            title,
+            found.asReversed().map { ChoiceItem("${it.kind.tag()}  ${it.name}") { chosen = it } },
+            onDismiss,
+            closeOnPick = false,
+        )
+    }
+}
+
+private fun MediaKind.tag() = when (this) {
+    MediaKind.VIDEO -> "VIDEO"
+    MediaKind.AUDIO -> "AUDIO"
+    MediaKind.STREAM -> "HLS"
 }

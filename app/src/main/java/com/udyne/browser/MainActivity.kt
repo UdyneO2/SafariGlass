@@ -2,6 +2,7 @@ package com.udyne.browser
 
 import android.content.Context
 import android.content.Intent
+import android.media.AudioManager
 import android.content.pm.ActivityInfo
 import android.os.Bundle
 import android.webkit.CookieManager
@@ -14,6 +15,9 @@ import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.udyne.browser.browser.BrowserRoute
 import com.udyne.browser.browser.IncomingLinks
+import com.udyne.browser.browser.MediaService
+import com.udyne.browser.browser.Playback
+import com.udyne.browser.browser.enterPip
 import com.udyne.browser.data.AppearanceStore
 import com.udyne.browser.log.AppLog
 import com.udyne.browser.data.Orientation
@@ -32,6 +36,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         IncomingLinks.accept(intent)
+        Playback.load(this)
         val store = AppearanceStore.of(this)
         setContent {
             val appearance by store.value.collectAsStateWithLifecycle()
@@ -49,7 +54,20 @@ class MainActivity : ComponentActivity() {
         IncomingLinks.accept(intent)
     }
 
+    override fun onUserLeaveHint() {
+        super.onUserLeaveHint()
+        if (Playback.videoFullscreen) enterPip()
+    }
+
+    override fun onStart() {
+        super.onStart()
+        MediaService.end(this)
+    }
+
     override fun onStop() {
+        if (Playback.background && getSystemService(AudioManager::class.java).isMusicActive) {
+            MediaService.start(this)
+        }
         // Simpan cookie login ke disk sekarang, sebelum proses bisa dimatikan.
         CookieManager.getInstance().flush()
         super.onStop()

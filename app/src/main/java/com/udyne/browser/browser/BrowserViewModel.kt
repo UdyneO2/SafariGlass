@@ -40,6 +40,10 @@ class BrowserViewModel(application: Application) : AndroidViewModel(application)
     private val mutableHttp = MutableStateFlow(true)
     private val mutableBrowsing = MutableStateFlow(BrowsingPrefs())
     private var nextId = 1L
+    private val mutableGroups = MutableStateFlow(emptyMap<Long, String>())
+
+    /** Nama grup tiap tab; tab tanpa grup tidak ada di peta. */
+    val groups = mutableGroups.asStateFlow()
 
     val tabs = mutableTabs.asStateFlow()
     val activeId = mutableActive.asStateFlow()
@@ -77,6 +81,9 @@ class BrowserViewModel(application: Application) : AndroidViewModel(application)
         viewModelScope.launch {
             if (mutableTabs.value.isNotEmpty()) return@launch
             val restored = session.urls.map { create(isPrivate = false, url = it) }
+            mutableGroups.value = restored.mapIndexedNotNull { index, tab ->
+                session.groups.getOrNull(index)?.takeIf { it.isNotEmpty() }?.let { tab.id to it }
+            }.toMap()
             val list = restored.ifEmpty { listOf(create(isPrivate = false, url = "")) }
             mutableTabs.value = list
             mutableActive.value = list.getOrElse(session.active) { list.last() }.id
@@ -114,6 +121,22 @@ class BrowserViewModel(application: Application) : AndroidViewModel(application)
             peers.isNotEmpty() -> select(peers[(index - 1).coerceIn(0, peers.lastIndex)].id)
             else -> select(remaining.last().id)
         }
+    }
+
+    fun setGroup(id: Long, name: String) {
+        val clean = name.replace('\n', ' ').trim().take(24)
+        mutableGroups.update { if (clean.isEmpty()) it - id else it + (id to clean) }
+        onTabChanged()
+    }
+
+    /** Pindah ke tab berikutnya (+1) atau sebelumnya (-1) dalam mode yang sama, melingkar. */
+    fun cycleTab(delta: Int) {
+        val current = activeTab() ?: return
+        val peers = mutableTabs.value.filter { it.isPrivate == current.isPrivate }
+        if (peers.size < 2) return
+        captureActive()
+        val index = peers.indexOf(current)
+        select(peers[Math.floorMod(index + delta, peers.size)].id)
     }
 
     /** Tutup semua tab biasa atau semua tab private; tab dari mode lain tetap. */
@@ -159,7 +182,8 @@ class BrowserViewModel(application: Application) : AndroidViewModel(application)
     override fun onTabChanged() {
         val normal = mutableTabs.value.filterNot { it.isPrivate }
         val active = normal.indexOfFirst { it.id == mutableActive.value }.coerceAtLeast(0)
-        val session = Session(normal.map { it.state.value.url }, active)
+        val groups = mutableGroups.value
+        val session = Session(normal.map { it.state.value.url }, active, normal.map { groups[it.id].orEmpty() })
         viewModelScope.launch { settings.setSession(session) }
     }
 

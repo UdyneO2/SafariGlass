@@ -1,6 +1,8 @@
 package com.udyne.browser.tabs
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
@@ -13,6 +15,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
@@ -23,8 +26,16 @@ import com.udyne.browser.R
 import com.udyne.browser.ui.theme.barColors
 import com.udyne.browser.ui.theme.fdp
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
-fun TabCard(tab: Tab, active: Boolean, onSelect: () -> Unit, onClose: () -> Unit) {
+fun TabCard(
+    tab: Tab,
+    active: Boolean,
+    group: String?,
+    onSelect: () -> Unit,
+    onLongPress: () -> Unit,
+    onClose: () -> Unit,
+) {
     val state by tab.state.collectAsStateWithLifecycle()
     val thumbnail by tab.thumbnail.collectAsStateWithLifecycle()
     val title = state.title.ifBlank { state.url.ifBlank { stringResource(R.string.new_tab) } }
@@ -34,7 +45,6 @@ fun TabCard(tab: Tab, active: Boolean, onSelect: () -> Unit, onClose: () -> Unit
     ) {
         Box {
             Surface(
-                onClick = onSelect,
                 shape = RoundedCornerShape(16.fdp),
                 color = barColors.card,
                 shadowElevation = 8.fdp,
@@ -43,7 +53,8 @@ fun TabCard(tab: Tab, active: Boolean, onSelect: () -> Unit, onClose: () -> Unit
                 } else {
                     null
                 },
-                modifier = Modifier.fillMaxWidth().height(225.fdp),
+                modifier = Modifier.fillMaxWidth().height(225.fdp)
+                    .combinedClickable(onClick = onSelect, onLongClick = onLongPress),
             ) {
                 thumbnail?.let {
                     Image(
@@ -54,9 +65,28 @@ fun TabCard(tab: Tab, active: Boolean, onSelect: () -> Unit, onClose: () -> Unit
                     )
                 }
             }
+            if (group != null) GroupBadge(group, Modifier.align(Alignment.TopStart))
             CloseButton(onClose, Modifier.align(Alignment.TopEnd))
         }
         TabTitle(tab, title)
+    }
+}
+
+@Composable
+private fun GroupBadge(name: String, modifier: Modifier) {
+    Surface(
+        shape = CircleShape,
+        color = MaterialTheme.colorScheme.primary,
+        contentColor = Color.White,
+        modifier = modifier.padding(6.fdp),
+    ) {
+        Text(
+            name,
+            style = MaterialTheme.typography.labelSmall,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.widthIn(max = 90.fdp).padding(horizontal = 8.fdp, vertical = 3.fdp),
+        )
     }
 }
 

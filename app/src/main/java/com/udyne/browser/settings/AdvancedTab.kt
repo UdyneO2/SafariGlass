@@ -9,6 +9,13 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import android.os.Handler
+import android.os.Looper
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.udyne.browser.browser.AdBlock
+import com.udyne.browser.browser.Playback
+import com.udyne.browser.browser.toast
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -48,6 +55,13 @@ fun AdvancedTab(
             SwitchRow(http, allowHttp, onToggleHttp)
             Note(R.string.allow_http_risk)
         }
+        val background = stringResource(R.string.play_in_background)
+        if (matches(query, background)) {
+            val enabled by Playback.backgroundFlow.collectAsStateWithLifecycle()
+            val context = LocalContext.current
+            SwitchRow(background, enabled) { Playback.setBackground(context, !enabled) }
+            Note(R.string.play_in_background_note)
+        }
         Card(R.string.search_engine, query) {
             Chips(SearchEngine.entries.map { it.label }, prefs.engine.ordinal) {
                 onChange(prefs.copy(engine = SearchEngine.entries[it]))
@@ -55,6 +69,7 @@ fun AdvancedTab(
         }
         Card(R.string.user_agent, query) { UserAgentSetting(prefs, onChange) }
         Card(R.string.external_player_heading, query) { PlayerSetting(prefs, onChange) }
+        Card(R.string.ad_filters, query) { AdFilterSetting() }
     }
 }
 
@@ -144,4 +159,29 @@ private fun Note(text: Int) {
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = Modifier.padding(horizontal = 16.fdp),
     )
+}
+
+@Composable
+private fun AdFilterSetting() {
+    val context = LocalContext.current
+    val info by AdBlock.info.collectAsStateWithLifecycle()
+    var busy by remember { mutableStateOf(false) }
+    val handler = remember { Handler(Looper.getMainLooper()) }
+    Text(
+        stringResource(R.string.ad_filters_info, info.rules),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+    TextButton(
+        onClick = {
+            busy = true
+            AdBlock.update(context) { ok ->
+                handler.post {
+                    busy = false
+                    context.toast(if (ok) R.string.ad_filters_done else R.string.ad_filters_failed)
+                }
+            }
+        },
+        enabled = !busy,
+    ) { Text(stringResource(if (busy) R.string.ad_filters_updating else R.string.ad_filters_update)) }
 }

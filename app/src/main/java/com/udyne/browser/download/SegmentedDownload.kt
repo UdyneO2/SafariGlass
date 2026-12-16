@@ -37,10 +37,10 @@ class SegmentedDownload(
     private val headers: Map<String, String>,
     private val target: File,
     private val proxy: Proxy = Proxy.NO_PROXY,
-) {
+) : Stoppable {
     @Volatile private var stopped = false
 
-    fun stop() {
+    override fun stop() {
         stopped = true
     }
 

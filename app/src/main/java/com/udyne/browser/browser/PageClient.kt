@@ -83,9 +83,13 @@ class PageClient(
         request: WebResourceRequest,
     ): WebResourceResponse? {
         if (request.isForMainFrame) return interceptPage(view, request.url.toString())
+        web.sniff(request.url.toString())
         if (!events.isBlockingEnabled()) return null
         val pageHost = mainUrl?.let { Uri.parse(it).host }
-        if (!TrackerBlocker.isTracker(request.url.host, pageHost)) return null
+        val url = request.url.toString()
+        if (!TrackerBlocker.isTracker(request.url.host, pageHost) && !AdBlock.blocks(url, pageHost)) {
+            return null
+        }
         events.onTrackerBlocked()
         return empty()
     }
@@ -108,7 +112,24 @@ class PageClient(
         web.refuseHttp(url)
     }
 
+    override fun onPageCommitVisible(view: WebView, url: String) = hideAds(view, url)
+
+    /** Menyembunyikan elemen iklan; aman dipanggil berulang karena stylenya diganti, bukan ditambah. */
+    private fun hideAds(view: WebView, url: String) {
+        if (!url.startsWith("http") || !events.isBlockingEnabled()) return
+        val css = AdBlock.css(Uri.parse(url).host)
+        if (css.isEmpty()) return
+        view.evaluateJavascript(
+            "(function(){var s=document.getElementById('__peramban_ads');" +
+                "if(!s){s=document.createElement('style');s.id='__peramban_ads';" +
+                "(document.head||document.documentElement).appendChild(s);}" +
+                "s.textContent=" + UserScripts.jsString(css) + ";})()",
+            null,
+        )
+    }
+
     override fun onPageFinished(view: WebView, url: String) {
+        hideAds(view, url)
         if (url.startsWith("http")) {
             UserScripts.applicable(UserScriptStore.of(web.context).scripts.value, url)
                 .forEach { view.evaluateJavascript(UserScripts.wrap(it), null) }

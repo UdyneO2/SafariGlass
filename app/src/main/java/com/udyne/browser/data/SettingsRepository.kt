@@ -23,7 +23,7 @@ import kotlinx.coroutines.flow.map
 private val Context.dataStore by preferencesDataStore(name = "settings")
 
 /** Tab biasa yang dipulihkan saat aplikasi dibuka lagi. Tab private tidak disimpan. */
-data class Session(val urls: List<String>, val active: Int)
+data class Session(val urls: List<String>, val active: Int, val groups: List<String> = emptyList())
 
 class SettingsRepository(private val context: Context) {
     private val showFavorites = booleanPreferencesKey("show_favorites")
@@ -43,6 +43,7 @@ class SettingsRepository(private val context: Context) {
     private val dns = stringPreferencesKey("dns")
     private val sessionUrls = stringPreferencesKey("session_urls")
     private val sessionActive = intPreferencesKey("session_active")
+    private val sessionGroups = stringPreferencesKey("session_groups")
 
     private val preferences: Flow<Preferences> = context.dataStore.data
         .catch { if (it is IOException) emit(emptyPreferences()) else throw it }
@@ -70,7 +71,7 @@ class SettingsRepository(private val context: Context) {
     }
     val session = preferences.map { prefs ->
         val urls = prefs[sessionUrls]?.split('\n').orEmpty()
-        Session(urls, prefs[sessionActive] ?: 0)
+        Session(urls, prefs[sessionActive] ?: 0, prefs[sessionGroups]?.split('\n').orEmpty())
     }
 
     suspend fun setFavoritesVisible(visible: Boolean) = put(showFavorites, visible)
@@ -107,6 +108,7 @@ class SettingsRepository(private val context: Context) {
         context.dataStore.edit {
             it[sessionUrls] = session.urls.joinToString("\n")
             it[sessionActive] = session.active
+            it[sessionGroups] = session.groups.joinToString("\n")
         }
     }
 
