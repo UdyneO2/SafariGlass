@@ -2,7 +2,7 @@ package com.udyne.browser.saved
 
 import android.content.Context
 import android.net.Uri
-import android.webkit.WebView
+import com.udyne.browser.browser.PageEngine
 import com.udyne.browser.history.History
 import com.udyne.browser.history.HistoryEntry
 import java.io.File
@@ -24,14 +24,16 @@ class SavedPages private constructor(private val folder: File) {
         }
     }
 
-    fun owns(url: String) = url.startsWith(Uri.fromFile(folder).toString() + "/")
+    /** Jalur dengan ".." ditolak agar alamat tidak bisa keluar dari folder halaman tersimpan. */
+    fun owns(url: String) =
+        url.startsWith(Uri.fromFile(folder).toString() + "/") && ".." !in url && "%2e" !in url.lowercase()
 
     fun urlOf(entry: HistoryEntry) = Uri.fromFile(file(entry.time)).toString()
 
-    fun save(web: WebView, url: String, title: String, onDone: (Boolean) -> Unit) {
+    fun save(web: PageEngine, url: String, title: String, onDone: (Boolean) -> Unit) {
         folder.mkdirs()
         val time = System.currentTimeMillis()
-        web.saveWebArchive(file(time).absolutePath, false) { path ->
+        web.saveArchive(file(time).absolutePath) { path ->
             if (path != null) edit { listOf(HistoryEntry(time, url, title)) + it }
             onDone(path != null)
         }

@@ -27,6 +27,26 @@ android {
     }
     // Lint tidak boleh menggagalkan APK release selama masih tahap uji.
     lint { checkReleaseBuilds = false }
+    // webview memakai WebView sistem; gecko membawa mesin Firefox sendiri (APK jauh lebih besar).
+    flavorDimensions += "engine"
+    productFlavors {
+        create("webview") { dimension = "engine" }
+        create("gecko") {
+            dimension = "engine"
+            applicationIdSuffix = ".gecko"
+            versionNameSuffix = "-gecko"
+        }
+    }
+    // Varian gecko dipisah per ABI, tanpa APK universal. Nyalakan dengan -PabiSplit=true
+    // dan bangun hanya flavor gecko; flavor webview tidak punya kode native.
+    splits {
+        abi {
+            isEnable = providers.gradleProperty("abiSplit").isPresent
+            reset()
+            include("arm64-v8a", "armeabi-v7a", "x86_64")
+            isUniversalApk = false
+        }
+    }
     buildFeatures { compose = true }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
@@ -49,5 +69,6 @@ dependencies {
     implementation(libs.webkit)
     implementation(libs.core.ktx)
     implementation(libs.backdrop)
+    "geckoImplementation"(libs.geckoview)
     testImplementation(libs.junit)
 }

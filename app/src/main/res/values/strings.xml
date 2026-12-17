@@ -262,4 +262,5 @@
     <string name="group_remove">Keluarkan dari grup</string>
     <string name="group_all">Semua</string>
     <string name="group_name_hint">Nama grup</string>
+    <string name="script_https_only">Skrip hanya bisa dipasang dari tautan HTTPS, karena skrip yang disadap bisa mengambil alih halaman.</string>
 </resources>

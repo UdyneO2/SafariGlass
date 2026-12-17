@@ -64,13 +64,13 @@ private const val FULLSCREEN_VIDEO_SCRIPT = "(function(){" +
     "var r=v.requestFullscreen||v.webkitRequestFullscreen;if(r)r.call(v);return 1;})()"
 
 /** Membuka video terbesar di halaman layar penuh, lalu mengecilkannya menjadi PiP. */
-fun startPictureInPicture(context: Context, web: WebView) {
-    web.evaluateJavascript(FULLSCREEN_VIDEO_SCRIPT) { found ->
-        if (found != "1") return@evaluateJavascript context.toast(R.string.pip_no_video)
-        web.postDelayed({
+fun startPictureInPicture(context: Context, web: PageEngine) {
+    web.evaluate(FULLSCREEN_VIDEO_SCRIPT) { found ->
+        if (found != "1") return@evaluate context.toast(R.string.pip_no_video)
+        web.postDelayed(800) {
             val activity = context.findActivity()
             if (Playback.videoFullscreen && activity != null) activity.enterPip()
             else context.toast(R.string.pip_hint)
-        }, 800)
+        }
     }
 }

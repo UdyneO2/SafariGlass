@@ -10,12 +10,13 @@ jobs:
           distribution: temurin
           java-version: 17
       - uses: gradle/actions/setup-gradle@v4
-      - run: bash gradlew assembleDebug assembleRelease --stacktrace
+      - run: bash gradlew testWebviewDebugUnitTest assembleWebviewDebug assembleWebviewRelease --stacktrace
+      - run: bash gradlew -PabiSplit=true assembleGeckoDebug assembleGeckoRelease --stacktrace
       - uses: actions/upload-artifact@v4
         with:
-          name: peramban-debug
-          path: app/build/outputs/apk/debug/*.apk
+          name: peramban-webview
+          path: app/build/outputs/apk/webview/*/*.apk
       - uses: actions/upload-artifact@v4
         with:
-          name: peramban-release
-          path: app/build/outputs/apk/release/*.apk
+          name: peramban-gecko
+          path: app/build/outputs/apk/gecko/*/*.apk

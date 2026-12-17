@@ -2,7 +2,6 @@ package com.udyne.browser.browser
 
 import android.app.Activity
 import android.app.KeyguardManager
-import android.webkit.WebView
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -37,22 +36,21 @@ import com.udyne.browser.ui.theme.fdp
 
 /** Bilah cari di halaman. Hasil disorot oleh WebView sendiri. */
 @Composable
-fun FindBar(web: WebController, onClose: () -> Unit, modifier: Modifier = Modifier) {
-    val view = web.webView
+fun FindBar(web: PageEngine, onClose: () -> Unit, modifier: Modifier = Modifier) {
     var query by rememberSaveable { mutableStateOf("") }
     var active by remember { mutableStateOf(0) }
     var total by remember { mutableStateOf(0) }
-    DisposableEffect(view) {
-        view.setFindListener { index, count, _ ->
+    DisposableEffect(web) {
+        web.onFound { index, count ->
             active = index
             total = count
         }
         onDispose {
-            view.setFindListener(null)
-            view.clearMatches()
+            web.onFound(null)
+            web.clearFind()
         }
     }
-    LaunchedEffect(query) { if (query.isEmpty()) view.clearMatches() else view.findAllAsync(query) }
+    LaunchedEffect(query) { web.find(query) }
     BackHandler(onBack = onClose)
     Surface(
         color = barColors.bar,
@@ -72,8 +70,8 @@ fun FindBar(web: WebController, onClose: () -> Unit, modifier: Modifier = Modifi
             )
             val label = if (query.isEmpty()) "" else if (total == 0) "0" else "${active + 1}/$total"
             Text(label, Modifier.padding(horizontal = 8.fdp), style = MaterialTheme.typography.labelMedium)
-            FindButton(R.drawable.ic_back, 90f, R.string.find_previous) { view.findNext(false) }
-            FindButton(R.drawable.ic_back, -90f, R.string.find_next) { view.findNext(true) }
+            FindButton(R.drawable.ic_back, 90f, R.string.find_previous) { web.findNext(false) }
+            FindButton(R.drawable.ic_back, -90f, R.string.find_next) { web.findNext(true) }
             FindButton(R.drawable.ic_close, 0f, R.string.done, onClose)
         }
     }
@@ -152,11 +150,11 @@ fun rememberDeviceLock(onDenied: () -> Unit = { }): (onGranted: () -> Unit) -> U
 }
 
 /** Mode baca: menimpa halaman dengan teks artikel saja. Hasil 1 bila artikel ditemukan. */
-fun WebView.toggleReader(onResult: (Boolean) -> Unit) =
-    evaluateJavascript(READER_SCRIPT) { onResult(it == "1") }
+fun PageEngine.toggleReader(onResult: (Boolean) -> Unit) =
+    evaluate(READER_SCRIPT) { onResult(it == "1") }
 
-fun WebView.fillLogin(user: String, password: String, onResult: (Boolean) -> Unit) =
-    evaluateJavascript(com.udyne.browser.accounts.Autofill.script(user, password)) {
+fun PageEngine.fillLogin(user: String, password: String, onResult: (Boolean) -> Unit) =
+    evaluate(com.udyne.browser.accounts.Autofill.script(user, password)) {
         onResult(it == "1")
     }
 

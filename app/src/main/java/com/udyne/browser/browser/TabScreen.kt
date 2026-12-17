@@ -7,7 +7,6 @@ import android.content.Intent
 import android.net.Uri
 import com.udyne.browser.ui.components.rememberAppearance
 import java.util.Locale
-import android.view.ViewGroup
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.runtime.Composable
@@ -71,11 +70,11 @@ fun TabScreen(
     val appearance = rememberAppearance()
     val actions = screenActions(base, ui, tab, context, navigate, prefs.engine, onOpen).copy(
         showTabs = onShowTabs,
-        downloadMany = { web.webView.fileLinks { ui.links = it } },
+        downloadMany = { web.fileLinks { ui.links = it } },
         newTab = { viewModel.openTab(state.isPrivate, "") },
         home = { web.goHome() },
         savePage = { savePage(context, web, state.url, state.title) },
-        playExternal = { web.webView.playExternally(prefs.player) },
+        playExternal = { web.playExternally(prefs.player) },
         findInPage = { ui.finding = true },
         showMedia = { ui.showMedia = true },
         translate = {
@@ -83,9 +82,9 @@ fun TabScreen(
             val target = Translate.original(state.url) ?: Translate.url(state.url, language)
             if (target == null) context.toast(R.string.translate_unavailable) else navigate(target)
         },
-        pip = { startPictureInPicture(context, web.webView) },
+        pip = { startPictureInPicture(context, web) },
         reader = {
-            web.webView.toggleReader { found ->
+            web.toggleReader { found ->
                 if (!found) context.toast(R.string.reader_unavailable)
             }
         },
@@ -124,8 +123,8 @@ fun TabScreen(
     }
 }
 
-private fun fill(context: Context, web: WebController, account: Account) {
-    web.webView.fillLogin(account.user, account.password) { done ->
+private fun fill(context: Context, web: PageEngine, account: Account) {
+    web.fillLogin(account.user, account.password) { done ->
         if (!done) context.toast(R.string.no_login_form)
     }
 }
@@ -135,7 +134,7 @@ private fun PressMenu(
     target: PressTarget,
     isPrivate: Boolean,
     viewModel: BrowserViewModel,
-    web: WebController,
+    web: PageEngine,
     context: Context,
     onDismiss: () -> Unit,
 ) {
@@ -161,10 +160,10 @@ private fun copyText(context: Context, text: String) {
     context.toast(R.string.link_copied)
 }
 
-private fun savePage(context: Context, web: WebController, url: String, title: String) {
+private fun savePage(context: Context, web: PageEngine, url: String, title: String) {
     val saved = SavedPages.of(context)
     if (saved.owns(url)) return context.toast(R.string.page_saved)
-    saved.save(web.webView, url, title.ifBlank { AddressResolver.displayHost(url) }) { done ->
+    saved.save(web, url, title.ifBlank { AddressResolver.displayHost(url) }) { done ->
         context.toast(if (done) R.string.page_saved else R.string.page_save_failed)
     }
 }
@@ -244,7 +243,7 @@ private fun menuInfo(viewModel: BrowserViewModel, context: Context, url: String)
 }
 
 @Composable
-private fun BatchPrompt(links: List<String>, web: WebController, onClose: () -> Unit) {
+private fun BatchPrompt(links: List<String>, web: PageEngine, onClose: () -> Unit) {
     BatchDialog(links, onDismiss = onClose) {
         web.downloadAll(it)
         onClose()
@@ -256,7 +255,7 @@ private fun tabActions(
     viewModel: BrowserViewModel,
     site: SiteViewModel,
     tab: Tab,
-    web: WebController,
+    web: PageEngine,
     context: Context,
     navigate: (String) -> Unit,
 ) = BrowserActions(
@@ -282,7 +281,6 @@ private fun tabActions(
 private fun hostOf(url: String): String? = Uri.parse(url).host
 
 /** WebView milik tab bisa masih menempel pada induk lama setelah pindah layar. */
-fun WebController.detachedView() = webView.also { (it.parent as? ViewGroup)?.removeView(it) }
 
 private fun shareUrl(context: Context, url: String) {
     val send = Intent(Intent.ACTION_SEND)
@@ -292,7 +290,7 @@ private fun shareUrl(context: Context, url: String) {
 }
 
 @Composable
-private fun MediaDialog(web: WebController, context: Context, onDismiss: () -> Unit) {
+private fun MediaDialog(web: PageEngine, context: Context, onDismiss: () -> Unit) {
     val found by web.media.collectAsStateWithLifecycle()
     var chosen by remember { mutableStateOf<MediaResource?>(null) }
     val resource = chosen

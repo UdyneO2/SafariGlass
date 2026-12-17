@@ -5,7 +5,7 @@ import android.graphics.Bitmap
 import com.udyne.browser.browser.BrowserEvents
 import com.udyne.browser.browser.BLANK_PAGE
 import com.udyne.browser.browser.BrowserState
-import com.udyne.browser.browser.WebController
+import com.udyne.browser.browser.PageEngine
 import com.udyne.browser.data.BrowsingPrefs
 import com.udyne.browser.log.AppLog
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -20,7 +20,7 @@ class Tab(
     val state = MutableStateFlow(initial)
     val thumbnail = MutableStateFlow<Bitmap?>(null)
     val icon = MutableStateFlow<Bitmap?>(null)
-    var web: WebController? = null
+    var web: PageEngine? = null
     var context: MutableContextWrapper? = null
 
     val isPrivate: Boolean get() = state.value.isPrivate

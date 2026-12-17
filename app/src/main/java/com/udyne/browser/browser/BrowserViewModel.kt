@@ -3,8 +3,6 @@ package com.udyne.browser.browser
 import android.app.Application
 import android.content.Context
 import android.content.MutableContextWrapper
-import android.graphics.Bitmap
-import android.graphics.Canvas
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.udyne.browser.data.Session
@@ -147,11 +145,11 @@ class BrowserViewModel(application: Application) : AndroidViewModel(application)
     private fun activeTab() = mutableTabs.value.firstOrNull { it.id == mutableActive.value }
 
     /** WebView memakai MutableContextWrapper agar tidak menahan Activity lama. */
-    fun web(tab: Tab, activity: Context, gate: SiteGate): WebController {
+    fun web(tab: Tab, activity: Context, gate: SiteGate): PageEngine {
         tab.context?.baseContext = activity
         return tab.web ?: MutableContextWrapper(activity).let { wrapper ->
             tab.context = wrapper
-            WebController(wrapper, tab, gate, tab.isPrivate).also {
+            createEngine(wrapper, tab, gate, tab.isPrivate).also {
                 tab.web = it
                 if (tab.state.value.url.isNotEmpty()) it.load(tab.state.value.url)
             }
@@ -164,19 +162,9 @@ class BrowserViewModel(application: Application) : AndroidViewModel(application)
 
     fun captureActive() {
         val tab = activeTab() ?: return
-        val view = tab.web?.webView ?: return
-        if (tab.state.value.url.isEmpty() || view.width == 0 || view.height == 0) return
-        val bitmap = Bitmap.createBitmap(
-            (view.width * THUMBNAIL_SCALE).toInt(),
-            (view.height * THUMBNAIL_SCALE).toInt(),
-            Bitmap.Config.RGB_565,
-        )
-        Canvas(bitmap).apply {
-            scale(THUMBNAIL_SCALE, THUMBNAIL_SCALE)
-            translate(-view.scrollX.toFloat(), -view.scrollY.toFloat())
-            view.draw(this)
-        }
-        tab.thumbnail.value = bitmap
+        val engine = tab.web ?: return
+        if (tab.state.value.url.isEmpty()) return
+        tab.thumbnail.value = engine.capture(THUMBNAIL_SCALE) ?: return
     }
 
     override fun onTabChanged() {

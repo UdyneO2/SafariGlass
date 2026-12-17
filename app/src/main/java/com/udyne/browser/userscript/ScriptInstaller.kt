@@ -41,6 +41,7 @@ object ScriptInstaller {
 private sealed interface Fetched {
     data object Loading : Fetched
     data object Failed : Fetched
+    data object Insecure : Fetched
     class Ready(val code: String) : Fetched
 }
 
@@ -57,6 +58,8 @@ private fun readLimited(input: java.io.InputStream): ByteArray {
 }
 
 private suspend fun fetch(url: String): Fetched = withContext(Dispatchers.IO) {
+    // Skrip berjalan dengan akses penuh ke halaman, jadi jangan percaya sumber yang bisa disadap.
+    if (!url.startsWith("https://")) return@withContext Fetched.Insecure
     runCatching {
         val connection = URL(url).openConnection() as HttpURLConnection
         connection.connectTimeout = TIMEOUT_MS
@@ -95,6 +98,7 @@ fun ScriptInstallDialog() {
     ) {
         val text = when {
             fetched is Fetched.Loading -> stringResource(R.string.script_fetching)
+            fetched is Fetched.Insecure -> stringResource(R.string.script_https_only)
             fetched is Fetched.Failed -> stringResource(R.string.script_fetch_failed)
             patterns.isEmpty() -> stringResource(R.string.script_no_match)
             else -> name + "\n" + patterns.joinToString("\n")

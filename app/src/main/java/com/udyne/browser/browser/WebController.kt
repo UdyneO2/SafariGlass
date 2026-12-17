@@ -4,6 +4,8 @@ import android.annotation.SuppressLint
 import android.Manifest
 import android.content.Context
 import android.net.Uri
+import android.graphics.Bitmap
+import android.graphics.Canvas
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
@@ -39,11 +41,11 @@ private val PRIVACY_HEADERS = mapOf("DNT" to "1", "Sec-GPC" to "1")
 /** Pemilik WebView: konfigurasi aman, navigasi, dan penyimpanan riwayat saat rotasi. */
 @SuppressLint("SetJavaScriptEnabled")
 class WebController(
-    val context: Context,
+    override val context: Context,
     private val events: BrowserEvents,
     siteGate: SiteGate,
     private val isPrivate: Boolean,
-) {
+) : PageEngine {
     private val gate = TabGate(siteGate, isPrivate)
     private var scrolled = 0
     private var desktop = false
@@ -51,7 +53,7 @@ class WebController(
     private var script: ScriptHandler? = null
 
     /** true selama pesan HTTP menutupi halaman lain yang masih termuat. */
-    var coversPage = false
+    override var coversPage = false
         private set
     init {
         AdBlock.ensureLoaded(context)
@@ -85,10 +87,10 @@ class WebController(
     }
 
     /** Tautan atau gambar yang sedang ditekan lama; null bila tidak ada. */
-    val pressed = MutableStateFlow<PressTarget?>(null)
+    override val pressed = MutableStateFlow<PressTarget?>(null)
 
     /** Video dan audio yang diminta halaman ini, untuk daftar Sumber media. */
-    val media = MutableStateFlow<List<MediaResource>>(emptyList())
+    override val media = MutableStateFlow<List<MediaResource>>(emptyList())
 
     fun sniff(url: String) {
         val next = ResourceSniffer.add(media.value, url)
@@ -151,21 +153,21 @@ class WebController(
         return true
     }
 
-    fun load(url: String) {
+    override fun load(url: String) {
         if (UserScripts.isScriptUrl(url)) return ScriptInstaller.request(url)
         if (refuseHttp(url)) return
         // Akses file hanya untuk WebView yang membuka halaman tersimpan.
-        if (SavedPages.of(context).owns(url)) webView.settings.allowFileAccess = true
+        webView.settings.allowFileAccess = SavedPages.of(context).owns(url)
         prepare(url)
         val headers = if (events.browsing().doNotTrack) PRIVACY_HEADERS else emptyMap()
         webView.loadUrl(url, headers)
     }
 
     /** Halaman awal tetap tercatat di riwayat WebView, jadi maju-mundur konsisten. */
-    fun goHome() = webView.loadUrl(BLANK_PAGE)
+    override fun goHome() = webView.loadUrl(BLANK_PAGE)
 
     /** Menerapkan privasi dan user agent; memuat ulang bila berubah setelah dibuat. */
-    fun applyBrowsing() {
+    override fun applyBrowsing() {
         val prefs = events.browsing()
         if (prefs == applied) return
         val first = applied == null
@@ -187,14 +189,58 @@ class WebController(
             userAgent(prefs.agent, prefs.customAgent, base, desktop)
     }
 
-    fun goBack() = if (coversPage) uncover() else webView.goBack()
-    fun goForward() = webView.goForward()
-    fun stop() = webView.stopLoading()
-    fun setTextZoom(percent: Int) { webView.settings.textZoom = percent }
+    override fun goBack() = if (coversPage) uncover() else webView.goBack()
+    override fun goForward() = webView.goForward()
+    override fun stop() = webView.stopLoading()
+    override fun setTextZoom(percent: Int) { webView.settings.textZoom = percent }
 
-    fun reload() {
+    override fun reload() {
         webView.url?.let(::prepare)
         webView.reload()
+    }
+
+    override fun detachedView(): View =
+        webView.also { (it.parent as? ViewGroup)?.removeView(it) }
+
+    override fun evaluate(script: String, onResult: (String?) -> Unit) =
+        webView.evaluateJavascript(script) { onResult(it) }
+
+    override fun pageUrl(): String = webView.url.orEmpty()
+    override fun pageTitle(): String = webView.title.orEmpty()
+    override fun userAgent(): String = webView.settings.userAgentString.orEmpty()
+
+    override fun capture(scale: Float): Bitmap? {
+        val view = webView
+        if (view.width == 0 || view.height == 0) return null
+        val bitmap = Bitmap.createBitmap(
+            (view.width * scale).toInt(),
+            (view.height * scale).toInt(),
+            Bitmap.Config.RGB_565,
+        )
+        Canvas(bitmap).apply {
+            scale(scale, scale)
+            translate(-view.scrollX.toFloat(), -view.scrollY.toFloat())
+            view.draw(this)
+        }
+        return bitmap
+    }
+
+    override fun saveArchive(path: String, onDone: (String?) -> Unit) =
+        webView.saveWebArchive(path, false) { onDone(it) }
+
+    override fun find(query: String) {
+        if (query.isEmpty()) webView.clearMatches() else webView.findAllAsync(query)
+    }
+
+    override fun findNext(forward: Boolean) = webView.findNext(forward)
+    override fun clearFind() = webView.clearMatches()
+
+    override fun onFound(listener: ((Int, Int) -> Unit)?) = webView.setFindListener(
+        listener?.let { found -> WebView.FindListener { active, total, _ -> found(active, total) } },
+    )
+
+    override fun postDelayed(delayMs: Long, action: () -> Unit) {
+        webView.postDelayed({ action() }, delayMs)
     }
 
     /** Kembali ke halaman di balik pesan tanpa memuat ulang. */
@@ -212,7 +258,7 @@ class WebController(
         reload()
     }
 
-    fun setActive(active: Boolean) {
+    override fun setActive(active: Boolean) {
         if (!active) {
             fullscreen.exit()
             gate.cancelPrompts()
@@ -221,7 +267,7 @@ class WebController(
         if (active) webView.onResume() else webView.onPause()
     }
 
-    fun destroy() {
+    override fun destroy() {
         fullscreen.exit()
         gate.cancelPrompts()
         if (isPrivate) webView.clearCache(true)
@@ -230,7 +276,7 @@ class WebController(
     }
 
     /** Sudah dikonfirmasi pengguna lewat daftar, jadi hanya setelan Blokir yang dihormati. */
-    fun downloadAll(urls: List<String>) {
+    override fun downloadAll(urls: List<String>) {
         if (urls.isEmpty()) return
         if (gate.policy(SitePermission.DOWNLOAD, currentHost()) == Policy.BLOCK) {
             context.toast(R.string.download_blocked)
@@ -239,7 +285,7 @@ class WebController(
         withNotifications { urls.forEach { enqueue(it, null, null) } }
     }
 
-    fun downloadFile(url: String) = download(url, null, null)
+    override fun downloadFile(url: String) = download(url, null, null)
 
     private fun download(url: String, disposition: String?, mime: String?) {
         if (!url.startsWith("http")) {

@@ -263,4 +263,5 @@
     <string name="group_remove">Remove from group</string>
     <string name="group_all">All</string>
     <string name="group_name_hint">Group name</string>
+    <string name="script_https_only">Scripts can only be installed from HTTPS links, because a tampered script can take over pages.</string>
 </resources>

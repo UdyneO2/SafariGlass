@@ -18,7 +18,7 @@ import com.udyne.browser.R
 
 @Composable
 fun BrowserBack(
-    web: WebController,
+    web: PageEngine,
     state: BrowserState,
     editing: Boolean,
     fullscreen: Boolean,

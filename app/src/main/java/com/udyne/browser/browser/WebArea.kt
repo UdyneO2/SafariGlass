@@ -29,7 +29,7 @@ fun BrowserScreen(
     draft: TextFieldValue,
     menu: MenuInfo,
     actions: BrowserActions,
-    web: WebController,
+    web: PageEngine,
     immersive: Boolean,
 ) {
     var barHeight by remember { mutableIntStateOf(0) }
