@@ -7,7 +7,7 @@ lifecycle = "2.9.4"
 junit = "4.13.2"
 datastore = "1.1.7"
 webkit = "1.14.0"
-geckoview = "140.0.20250619"
+geckoview = "161.0.20261130185826"
 coreKtx = "1.17.0"
 backdrop = "1.0.0"
 
