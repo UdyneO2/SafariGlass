@@ -6,7 +6,7 @@ plugins {
 
 android {
     namespace = "com.udyne.browser"
-    compileSdk = 36
+    compileSdk = 37
 
     defaultConfig {
         applicationId = "com.udyne.browser"
